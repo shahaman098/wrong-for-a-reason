@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wrong for a Reason</title>
+<meta name="description" content="A short decimals check that finds the rule behind a learner's wrong answers.">
+<style>
+:root{--bg:#fffaf0;--ink:#2b2340;--mute:#6a6280;--line:#e3d9c6;--card:#fff;--main:#5b2a86;--hot:#c2410c;--ok:#1f7a4d;--soft:#f3eafa}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 ui-rounded,"SF Pro Rounded",system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:36px 20px 60px}
+h1{font-size:clamp(32px,6vw,48px);line-height:1.1;margin:0 0 12px}
+h2{font-size:25px;line-height:1.25;margin:0 0 12px}
+h3{font-size:18px;margin:24px 0 6px}
+p{margin:0 0 14px}
+.mute{color:var(--mute);font-size:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px;margin-top:22px}
+button,select{font:inherit;color:inherit;border-radius:12px;border:2px solid var(--line);background:var(--card);padding:12px 18px;cursor:pointer;max-width:100%}
+button:hover{border-color:var(--main)}
+button:focus-visible,select:focus-visible,h2:focus-visible{outline:3px solid #b98be0;outline-offset:2px}
+button.main{background:var(--main);border-color:var(--main);color:#fff;font-weight:650}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0 14px}
+.pair button{font-size:clamp(34px,9vw,56px);font-weight:700;padding:26px 8px;font-variant-numeric:tabular-nums}
+.same{width:100%}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;align-items:center}
+.line{width:100%;height:auto;display:block;margin:10px 0 4px}
+.quote{border-radius:12px;background:var(--soft);padding:14px 18px;margin:0 0 14px}
+ol{padding-left:24px;margin:8px 0}
+li{margin-bottom:6px}
+.bar{display:grid;grid-template-columns:minmax(0,17em) 1fr 3.2em;gap:10px;align-items:center;font-size:15px;margin:6px 0}
+.bar i{display:block;height:10px;border-radius:5px;background:var(--main);min-width:2px}
+details{margin-top:18px}summary{cursor:pointer;color:var(--main)}
+@media(max-width:520px){.card{padding:18px}.bar{grid-template-columns:1fr 3.2em}.bar span:nth-child(2){grid-row:2;grid-column:1/3}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Wrong for a Reason</h1>
+  <div id="app" aria-live="polite"></div>
+</main>
+<script type="module">
+import { RULES, beliefs, nextItem, diagnose, recheck } from './core.mjs';
+
+// What each rule sounds like, where it comes from, and the pair that breaks it.
+const HELP = {
+  longer: { think: 'More digits means a bigger number.', why: 'That works for whole numbers: 345 is bigger than 9.', pair: ['0.4', '0.35'],
+    fix: '0.4 is 4 tenths. 0.35 is only 3 tenths and a bit. Compare the tenths first.', teach: 'Put place value headings above both numbers and compare one column at a time, from the left.' },
+  whole: { think: '0.35 is bigger than 0.4 because 35 is bigger than 4.', why: 'The digits after the point look like an ordinary whole number.', pair: ['0.4', '0.35'],
+    fix: 'The 4 means 4 tenths, the same as 40 hundredths. 0.35 is 35 hundredths.', teach: 'Cut a strip into 10 tenths, then cut each tenth into 10. Shade 0.4 and 0.35. Take care with adding a zero and comparing 40 with 35: without the picture, it can strengthen this rule.' },
+  shorter: { think: 'Fewer digits means a bigger number.', why: 'Hundredths are smaller than tenths. But you can have lots of them.', pair: ['0.3', '0.45'],
+    fix: '0.3 is 30 hundredths. 0.45 is 45 hundredths, so it is bigger.', teach: 'Shade 0.3 and 0.45 on hundred squares and compare how much is covered.' },
+  reciprocal: { think: '0.3 is bigger than 0.4.', why: 'With fractions, 1/3 is bigger than 1/4. Decimals do not work that way.', pair: ['0.3', '0.4'],
+    fix: '0.3 is 3 tenths and 0.4 is 4 tenths. Same size pieces, and 4 is more.', teach: 'Write 0.3 as 3/10 and 1/3 beside it, and mark both on a number line.' },
+  money: { think: 'Only the first two places matter.', why: 'With money, £0.45 has nothing after the pence.', pair: ['0.453', '0.45'],
+    fix: '0.453 has 3 more thousandths. That is tiny, but it is still more.', teach: 'Zoom in on the number line between 0.45 and 0.46 and split it into ten parts.' },
+  zeros: { think: '0.05 is the same as 0.5.', why: 'A zero at the front of a whole number changes nothing: 05 is 5.', pair: ['0.5', '0.05'],
+    fix: 'The zero holds the tenths place. 0.05 has no tenths, and 0.5 has five.', teach: 'Place the digit 5 in the tenths column, then in the hundredths column, and compare the two.' },
+};
+const LABEL = { unclear: 'No clear rule' };
+const nameOf = r => LABEL[r] || RULES[r].name;
+const app = document.querySelector('#app');
+const h = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
+const show = (...nodes) => { app.replaceChildren(...nodes); const t = app.querySelector('h2'); if (t) { t.tabIndex = -1; t.focus(); } };
+const button = (text, onclick, className = '') => h('button', { type: 'button', textContent: text, onclick, className });
+const words = ([a, b], ans) => ans === '=' ? `${a} and ${b} are the same` : `${ans === '>' ? a : b} is larger than ${ans === '>' ? b : a}`;
+let history = [], pretend = '';
+
+function numberLine([a, b]) {
+  const ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg');
+  // Close pairs get a zoomed line, so the gap can be seen.
+  const x1 = Number(a), x2 = Number(b), close = Math.abs(x1 - x2) < 0.02;
+  const lo = close ? Math.floor(Math.min(x1, x2) * 100) / 100 : 0, hi = close ? lo + 0.01 : 1, places = close ? 3 : 1;
+  const at = v => 30 + (v - lo) / (hi - lo) * 640;
+  svg.setAttribute('viewBox', '0 0 700 120'); svg.setAttribute('class', 'line'); svg.setAttribute('role', 'img');
+  svg.setAttribute('aria-label', `Number line from ${lo} to ${hi} showing ${a} and ${b}`);
+  const add = (t, attrs, text) => { const n = document.createElementNS(ns, t); for (const k in attrs) n.setAttribute(k, attrs[k]); if (text) n.textContent = text; svg.append(n); };
+  add('line', { x1: 30, x2: 670, y1: 70, y2: 70, stroke: '#2b2340', 'stroke-width': 3 });
+  for (let i = 0; i <= 10; i++) { const x = 30 + i * 64; add('line', { x1: x, x2: x, y1: 63, y2: 77, stroke: '#2b2340', 'stroke-width': 2 }); add('text', { x, y: 100, 'text-anchor': 'middle', 'font-size': 16, fill: '#6a6280' }, (lo + (hi - lo) * i / 10).toFixed(places)); }
+  const near = Math.abs(at(x1) - at(x2)) < 80, same = x1 === x2;
+  for (const [s, v, c, other] of [[a, x1, '#c2410c', x2], [b, x2, '#5b2a86', x1]]) {
+    if (same && s === b) continue;
+    add('circle', { cx: at(v), cy: 70, r: 10, fill: c });
+    const anchor = near && !same ? (v < other ? 'end' : 'start') : 'middle';
+    add('text', { x: at(v) + (anchor === 'end' ? 4 : anchor === 'start' ? -4 : 0), y: 42, 'text-anchor': anchor, 'font-size': 26, 'font-weight': 700, fill: c }, same ? `${a} = ${b}` : s);
+  }
+  return svg;
+}
+
+function home() {
+  history = []; pretend = '';
+  const pick = h('select', { id: 'who' }, ...Object.keys(HELP).map(r => h('option', { value: r, textContent: nameOf(r) })));
+  show(h('p', { textContent: 'Which is larger, 0.4 or 0.35? A learner who picks 0.35 is usually not being careless. They are following a rule that worked for whole numbers.' }),
+    h('p', { textContent: 'This short check finds the rule, then shows where it breaks. It takes 5 to 10 questions.' }),
+    h('div', { className: 'row' }, button('Start the check', ask, 'main')),
+    h('div', { className: 'card' }, h('h3', { textContent: 'Teachers and judges: watch it work', style: 'margin-top:0' }),
+      h('p', { className: 'mute', textContent: 'Choose a rule. A pretend learner answers with it, and the check has to work out which one it was.' }),
+      h('label', { htmlFor: 'who', textContent: 'The pretend learner thinks: ' }), pick,
+      h('div', { className: 'row' }, button('Run the pretend learner', () => { pretend = pick.value; let item; while (!diagnose(history)) { item = nextItem(history); history.push([item, RULES[pretend].says(...item)]); } result(); }))));
+}
+function question(item, title, note, done) {
+  const [a, b] = item;
+  show(h('div', { className: 'card' }, h('h2', { textContent: title }), h('p', { className: 'mute', textContent: note }),
+    h('div', { className: 'pair' }, button(a, () => done('>')), button(b, () => done('<'))), Object.assign(button('They are the same', () => done('=')), { className: 'same' })));
+}
+function ask() {
+  if (diagnose(history)) return result();
+  const item = nextItem(history);
+  question(item, 'Which is larger?', `Question ${history.length + 1}. There is no timer.`, ans => { history.push([item, ans]); ask(); });
+}
+function forTeacher(r) {
+  const p = Object.entries(beliefs(history)).sort((x, y) => y[1] - x[1]).slice(0, 3);
+  return h('details', { open: !!pretend }, h('summary', { textContent: 'For the teacher: how it decided' }),
+    h('ol', {}, ...history.map(([i, ans]) => h('li', { textContent: `Said ${words(i, ans)}${RULES.correct.says(...i) === ans ? '' : ' (not right)'}` }))),
+    ...p.map(([k, v]) => h('div', { className: 'bar' }, h('span', { textContent: nameOf(k) }), h('span', {}, h('i', { style: `width:${v * 100}%` })), h('span', { textContent: v > 0.995 ? '>99%' : Math.round(v * 100) + '%' }))),
+    ...(HELP[r] ? [h('h3', { textContent: 'Try next' }), h('p', { textContent: HELP[r].teach })] : []),
+    h('p', { className: 'mute', textContent: 'The percentages come from a simple model that allows for a few slips. Use them as a starting point for a conversation, not a grade.' }));
+}
+function result() {
+  const { rule } = diagnose(history), card = h('div', { className: 'card' }), again = button('Start again', home);
+  if (pretend) card.append(h('p', { className: 'mute', textContent: `The pretend learner used: ${nameOf(pretend)}. The check found: ${nameOf(rule)}, after ${history.length} questions.` }));
+  if (rule === 'correct') card.append(h('h2', { textContent: 'You compare decimals place by place' }), h('p', { textContent: 'Your answers fit the rule that always works. Now see if you can explain why: where would each number go on a number line?' }), h('div', { className: 'row' }, again));
+  else if (rule === 'unclear') card.append(h('h2', { textContent: 'No single rule fits these answers' }), h('p', { textContent: 'That is fine. You might be using more than one idea, or guessing. Talk through one question out loud with someone.' }), h('div', { className: 'row' }, again));
+  else {
+    const x = HELP[rule];
+    card.append(h('h2', { textContent: 'Your answers fit a rule' }), h('div', { className: 'quote', textContent: x.think }), h('p', { textContent: x.why }),
+      h('h3', { textContent: 'Where it breaks' }), numberLine(x.pair), h('p', { textContent: x.fix }),
+      h('div', { className: 'row' }, ...(pretend ? [] : [button('Try 3 more', () => retry(rule), 'main')]), again));
+  }
+  card.append(forTeacher(rule)); show(card);
+}
+function retry(rule) {
+  const items = recheck(rule, history), got = [];
+  const step = () => {
+    if (got.length < items.length) return question(items[got.length], 'Which is larger now?', `${got.length + 1} of ${items.length}`, ans => { got.push(ans); step(); });
+    const right = got.filter((g, i) => g === RULES.correct.says(...items[i])).length;
+    show(h('div', { className: 'card' }, h('h2', { textContent: `${right} of ${items.length} right` }),
+      h('p', { textContent: right === items.length ? 'The old rule gets all three of these wrong, so something has changed. Try again tomorrow to see if it sticks.' : 'The old rule is still pulling. That is normal. Look at these again on the number line.' }),
+      ...items.flatMap((i, n) => got[n] === RULES.correct.says(...i) ? [] : [numberLine(i), h('p', { textContent: words(i, RULES.correct.says(...i)) + '.' })]),
+      h('div', { className: 'row' }, button('Start again', home))));
+  };
+  step();
+}
+home();
+</script>
+</body>
+</html>
