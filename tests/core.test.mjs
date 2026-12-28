@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { RULES, ITEMS, beliefs, nextItem, diagnose, recheck, kind, MAX_QUESTIONS } from '../docs/core.mjs';
+import { RULES, ITEMS, beliefs, nextItem, diagnose, recheck, kind, encode, decode, talkingPoint, MAX_QUESTIONS } from '../docs/core.mjs';
 
 const take = answerer => {
   const history = [];
@@ -68,4 +68,22 @@ test('every wrong rule has three re-check questions it fails', () => {
     assert.equal(items.length, 3, rule);
     for (const [a, b] of items) assert.notEqual(RULES[rule].says(a, b), RULES.correct.says(a, b));
   }
+});
+
+test('one wrong character in a code is always caught', () => {
+  const code = encode(take(([a, b]) => RULES.whole.says(a, b)).history);
+  for (let i = 0; i < 5; i++) for (const c of '23456789ABCDEFGHJKLMNPQRSTUVWXYZ') if (c !== code[i]) {
+    assert.equal(decode(code.slice(0, i) + c + code.slice(i + 1)), null);
+  }
+  for (const bad of ['', 'HELLO', '22222', 'ABC', '0O1I0']) assert.equal(decode(bad), null, bad);
+});
+
+test('the talking point splits the class, and is empty when everyone agrees', () => {
+  const { item, split } = talkingPoint({ correct: 10, whole: 10, unclear: 3 });
+  assert.notEqual(RULES.correct.says(...item), RULES.whole.says(...item));
+  assert.ok(Math.abs(split['<'] + split['='] + split['>'] - 1) < 1e-9);
+  const even = talkingPoint({ correct: 13, whole: 6, longer: 3, shorter: 3, reciprocal: 2, money: 2, zeros: 1 });
+  assert.ok(Math.max(...Object.values(even.split)) < 0.75);
+  assert.equal(talkingPoint({ correct: 12 }), null);
+  assert.equal(talkingPoint({ unclear: 5 }), null);
 });

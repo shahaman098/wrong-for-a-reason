@@ -96,3 +96,47 @@ export function recheck(rule, history, count = 3) {
   const wrong = ITEMS.filter(([a, b]) => RULES[rule].says(a, b) !== RULES.correct.says(a, b));
   return [...wrong.filter(i => !used.has(i.join())), ...wrong.filter(i => used.has(i.join()))].slice(0, count);
 }
+
+// A learner's code holds their answers and nothing else. The questions follow from the answers,
+// so replaying the answers rebuilds the whole session. No I, O, 0 or 1, which are easy to misread.
+const LETTERS = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+const ANSWERS = '<=>';
+const checkLetter = four => LETTERS[[...four].reduce((sum, c, i) => sum + LETTERS.indexOf(c) * (2 * i + 1), 0) % 32];
+
+export function encode(history) {
+  let n = history.reduce((sum, [, answer]) => sum * 3 + ANSWERS.indexOf(answer), 1), four = '';
+  for (let i = 0; i < 4; i++) { four = LETTERS[n % 32] + four; n = Math.floor(n / 32); }
+  return four + checkLetter(four);
+}
+
+/** The session behind a code, or null if the code was mistyped. */
+export function decode(code) {
+  const text = code.trim().toUpperCase();
+  if (text.length !== 5 || [...text].some(c => !LETTERS.includes(c)) || checkLetter(text.slice(0, 4)) !== text[4]) return null;
+  let n = [...text.slice(0, 4)].reduce((sum, c) => sum * 32 + LETTERS.indexOf(c), 0);
+  const answers = [];
+  while (n > 1) { answers.unshift(ANSWERS[n % 3]); n = Math.floor(n / 3); }
+  if (n !== 1 || answers.length > MAX_QUESTIONS) return null;
+  const history = [];
+  for (const answer of answers) {
+    if (diagnose(history)) return null; // the check would already have stopped
+    history.push([nextItem(history), answer]);
+  }
+  return diagnose(history) ? history : null;
+}
+
+/** The question a class would disagree about most, given how many learners use each rule. */
+export function talkingPoint(counts) {
+  const rules = Object.keys(counts).filter(r => RULES[r] && counts[r] > 0);
+  if (!rules.length) return null;
+  const total = rules.reduce((sum, r) => sum + counts[r], 0);
+  let best = null;
+  for (const item of ITEMS) {
+    if (kind(item) !== 'plain') continue;
+    const split = { '<': 0, '=': 0, '>': 0 };
+    for (const r of rules) split[RULES[r].says(...item)] += counts[r] / total;
+    const doubt = 1 - Math.max(...Object.values(split)); // how many would not be in the majority
+    if (doubt > 1e-9 && (!best || doubt > best.doubt + 1e-9)) best = { item, split, doubt };
+  }
+  return best;
+}

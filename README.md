@@ -18,7 +18,10 @@ python3 -m http.server 8794 --directory docs
 
 Open http://localhost:8794. There is nothing to install, no account, and no answers are stored or sent anywhere.
 
-Short on time? Choose a rule under **watch it work** and run the pretend learner. The check has to work out which rule it used.
+Short on time?
+
+1. Choose a rule under **watch it work** and run the pretend learner. You see how likely each rule is after every answer.
+2. Open the **class view** and try a pretend class of 30.
 
 ## The rules it can tell apart
 
@@ -37,6 +40,12 @@ It can also answer "no clear rule".
 ## How it works
 
 Each rule is a small function in `docs/core.mjs` that says how a learner using it would answer. After every answer, the page updates how likely each rule is, allowing for a 10% chance of a slip. It then picks the question expected to remove the most doubt. It stops when one rule is at least 95% likely, or after 10 questions. This is ordinary probability, not a trained AI model, so a teacher can see every step.
+
+## Class view
+
+Each learner gets a five-character code at the end. It holds their answers, not their name. The questions follow from the answers, so replaying the answers rebuilds the session, and nothing needs a server. A check character catches any single mistyped letter.
+
+The teacher pastes the codes in. The page groups the class by rule, suggests an activity for each group, and picks the question most likely to split the room. The pretend class is made up, and the class view has not been tried by a teacher yet.
 
 ## Evaluation
 
@@ -76,9 +85,9 @@ Steinle, V., & Stacey, K. (2004). [A longitudinal study of students' understandi
 ## Test
 
 ```bash
-node --test tests/
+node --test tests/*.test.mjs
 ```
 
 ## AI use
 
-AI coding tools helped write the code, tests and text. The page itself does not use AI.
+AI tools helped write the code, interface, tests and text. The typeface is Lexend, under the licence in `docs/lexend-LICENSE.txt`. The page itself does not use AI.

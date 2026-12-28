@@ -6,41 +6,97 @@
 <title>Wrong for a Reason</title>
 <meta name="description" content="A short decimals check that finds the rule behind a learner's wrong answers.">
 <style>
-:root{--bg:#fffaf0;--ink:#2b2340;--mute:#6a6280;--line:#e3d9c6;--card:#fff;--main:#5b2a86;--hot:#c2410c;--ok:#1f7a4d;--soft:#f3eafa}
+@font-face{font-family:Lexend;src:url(lexend.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{--sq:24px;--paper:#fff;--line:#dbe7f3;--ink:#14213d;--mute:#53627c;--pen:#c8203a;--blue:#1d4ed8;--ok:#0f7a57;--mark:#ffe45c}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 ui-rounded,"SF Pro Rounded",system-ui,sans-serif}
-main{max-width:760px;margin:0 auto;padding:36px 20px 60px}
-h1{font-size:clamp(32px,6vw,48px);line-height:1.1;margin:0 0 12px}
-h2{font-size:25px;line-height:1.25;margin:0 0 12px}
-h3{font-size:18px;margin:24px 0 6px}
-p{margin:0 0 14px}
+body{margin:0;color:var(--ink);font:400 18px/1.55 Lexend,system-ui,sans-serif;background:var(--paper) linear-gradient(var(--line) 1px,transparent 1px) 0 0/var(--sq) var(--sq);background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);min-height:100vh}
+main{padding:24px 24px 72px;max-width:1500px}
+h1,h2,h3,p,ol{margin:0}
+h1{font-size:clamp(28px,3.6vw,52px);line-height:1.1;font-weight:700;letter-spacing:-.025em}
+h1:focus,h2:focus{outline:none}
+.inner h1{font-size:20px;letter-spacing:-.01em;padding-bottom:12px;border-bottom:2px solid var(--ink);margin-bottom:36px}
+h2{font-size:clamp(26px,2.7vw,38px);line-height:1.2;font-weight:650;letter-spacing:-.02em}
+h3{font-size:20px;line-height:1.3;font-weight:650}
 .mute{color:var(--mute);font-size:16px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px;margin-top:22px}
-button,select{font:inherit;color:inherit;border-radius:12px;border:2px solid var(--line);background:var(--card);padding:12px 18px;cursor:pointer;max-width:100%}
-button:hover{border-color:var(--main)}
-button:focus-visible,select:focus-visible,h2:focus-visible{outline:3px solid #b98be0;outline-offset:2px}
-button.main{background:var(--main);border-color:var(--main);color:#fff;font-weight:650}
-.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0 14px}
-.pair button{font-size:clamp(34px,9vw,56px);font-weight:700;padding:26px 8px;font-variant-numeric:tabular-nums}
-.same{width:100%}
-.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;align-items:center}
-.line{width:100%;height:auto;display:block;margin:10px 0 4px}
-.quote{border-radius:12px;background:var(--soft);padding:14px 18px;margin:0 0 14px}
-ol{padding-left:24px;margin:8px 0}
-li{margin-bottom:6px}
-.bar{display:grid;grid-template-columns:minmax(0,17em) 1fr 3.2em;gap:10px;align-items:center;font-size:15px;margin:6px 0}
-.bar i{display:block;height:10px;border-radius:5px;background:var(--main);min-width:2px}
-details{margin-top:18px}summary{cursor:pointer;color:var(--main)}
-@media(max-width:520px){.card{padding:18px}.bar{grid-template-columns:1fr 3.2em}.bar span:nth-child(2){grid-row:2;grid-column:1/3}}
+.lead{font-size:clamp(19px,1.6vw,23px);line-height:1.5;max-width:34em}
+button,select,textarea{font:inherit;color:inherit;border-radius:3px}
+button{cursor:pointer}
+.btn,select{min-height:48px;padding:9px 20px;border:2px solid var(--ink);background:#fff;font-weight:600}
+.btn:hover{background:#eaf1fb}
+.btn.main{background:var(--blue);border-color:var(--blue);color:#fff}.btn.main:hover{background:#173fb0}
+select{max-width:100%;font-weight:500}
+textarea{width:100%;min-height:120px;border:2px solid var(--ink);padding:12px 14px;background:#fff;letter-spacing:.06em;display:block;margin-top:8px}
+:is(button,select,textarea,summary):focus-visible{outline:4px solid var(--mark);outline-offset:0;box-shadow:0 0 0 6px var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.stack>*+*{margin-top:16px}
+/* numbers written on the page, not in boxes */
+.num{border:0;background:none;padding:.04em .1em;font-weight:750;letter-spacing:-.045em;line-height:1.1;position:relative;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ring{position:absolute;inset:-4% -7%;width:114%;height:108%;overflow:visible;pointer-events:none;fill:none;stroke:var(--blue);stroke-width:3;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;opacity:0;transition:stroke-dashoffset .38s ease-out}
+.num:hover .ring,.num[aria-pressed=true] .ring{stroke-dashoffset:0;opacity:1}
+.num[aria-pressed=true].old .ring{stroke:var(--pen)}
+.hero{display:flex;align-items:baseline;gap:.16em;font-size:clamp(56px,17vw,252px);margin:36px 0 12px}
+.hero span{font-size:.2em;font-weight:500;color:var(--mute)}
+.reply{min-height:3.1em;font-size:clamp(19px,1.9vw,27px);line-height:1.5;font-weight:500;max-width:36em}
+.home{display:grid;grid-template-columns:minmax(0,1fr);gap:40px;margin-top:20px}
+.tool{border-top:2px solid var(--ink);padding-top:18px}
+.tool h2{font-size:22px;letter-spacing:-.01em}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:28px 0 32px}
+.pair .num{font-size:clamp(38px,15vw,212px);justify-self:start}
+.squares{display:flex;gap:4px;margin:14px 0 0}
+.squares i{width:20px;height:20px;border:2px solid var(--ink);background:#fff}.squares i.on{background:var(--ink)}
+mark{background:linear-gradient(179.2deg,transparent 12%,var(--mark) 13% 88%,transparent 89%);color:inherit;padding:.02em .22em;margin-left:-.22em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.rule{font-size:clamp(28px,3.5vw,50px);line-height:1.35;font-weight:650;letter-spacing:-.025em;margin:16px 0}
+.split{display:grid;gap:44px}
+/* likelihood bars, one square is 5% */
+.bar{--c:14px;display:grid;grid-template-columns:1fr 3.2em;gap:2px 12px;align-items:center;padding:7px 0;font-size:16px;font-weight:500}
+.bar>span:nth-child(2){grid-row:2;grid-column:1/3;width:calc(20*var(--c));height:calc(var(--c) + 1px);background:repeating-linear-gradient(90deg,#b9c9db 0 1px,#fff 1px var(--c));border:solid #b9c9db;border-width:1px 1px 1px 0}
+.bar i{display:block;height:100%;background:repeating-linear-gradient(90deg,#fff 0 1px,var(--ink) 1px var(--c));transition:width .5s}
+.bar>span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.bar.out{color:var(--mute);font-weight:400}.bar.out>span:first-child{text-decoration:line-through;text-decoration-color:var(--pen);text-decoration-thickness:2px}
+.bar.top>span:first-child b{background:var(--mark)}.bar b{font-weight:inherit;padding:1px 5px;margin-left:-5px}
+.bar.top{font-weight:700}
+/* pictures */
+.hundreds{display:flex;flex-wrap:wrap;gap:24px 40px;margin:20px 0}
+.hundreds figure{margin:0;width:min(228px,44%);min-width:120px}.hundreds svg{width:100%;display:block}
+figcaption{margin-top:8px;font-weight:600;line-height:1.3}figcaption b{font-size:30px;letter-spacing:-.03em;display:block}
+.nl{width:100%;max-width:760px;height:auto;display:block;margin:12px 0 4px}
+.nl text{font-family:Lexend,sans-serif}
+.code{white-space:nowrap;font-size:28px;font-weight:700;margin:12px 0}
+.code span{display:inline-block;width:48px;height:48px;line-height:44px;text-align:center;border:2px solid var(--ink);margin-right:-2px;background:#fff}
+summary{cursor:pointer;font-weight:600;color:var(--blue);min-height:44px;padding:9px 0}
+ol{padding-left:26px}li{margin:4px 0}
+/* class */
+.class{display:flex;flex-wrap:wrap;gap:6px;margin:20px 0 0;padding:0;list-style:none}
+.dot{width:40px;height:40px;display:grid;place-content:center;color:#fff;font-weight:700;font-size:18px;background:var(--g);flex:none;margin:0}
+.talk{margin:40px 0;padding:28px 0;border:solid var(--ink);border-width:2px 0}
+.talk .big{font-size:clamp(34px,6vw,92px);line-height:1.15;font-weight:750;letter-spacing:-.04em;margin:12px 0 20px}
+.vote{display:flex;gap:2px;height:28px;max-width:900px;margin:0 0 14px}.vote i{background:var(--ink)}.vote i+i{background:var(--blue)}.vote i+i+i{background:var(--mute)}
+.groups{display:grid;gap:32px 48px}
+.group{display:grid;grid-template-columns:40px 1fr;gap:16px}
+.group p{margin-top:6px}
+@media(min-width:620px){.bar{--c:18px;grid-template-columns:15.5em auto 3.2em;justify-content:start}.bar>span:nth-child(2){grid-row:auto;grid-column:auto}}
+@media(min-width:1000px){
+ body::before{content:"";position:absolute;top:0;bottom:0;left:96px;width:2px;background:#e58a98}
+ body{position:relative}
+ main{padding:44px 56px 96px 132px}
+ .home{grid-template-columns:1.25fr 1fr 1fr;gap:48px;margin-top:28px}
+ .split{grid-template-columns:minmax(0,1.6fr) minmax(300px,1fr);gap:72px}
+ .split.think{grid-template-columns:minmax(300px,1fr) minmax(620px,1.35fr);gap:56px}
+ .groups{grid-template-columns:1fr 1fr}
+}
+@media(min-width:1000px) and (max-width:1439px){.split.think{grid-template-columns:minmax(300px,1fr) 604px}.think .bar{--c:14px}}
+@media(min-width:1000px) and (max-width:1179px){.split.think{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.narrow .bar{--c:13px;grid-template-columns:1fr 3.2em}.narrow .bar>span:nth-child(2){grid-row:2;grid-column:1/3}
 </style>
 </head>
 <body>
 <main>
   <h1>Wrong for a Reason</h1>
-  <div id="app" aria-live="polite"></div>
+  <div id="app"></div>
 </main>
 <script type="module">
-import { RULES, beliefs, nextItem, diagnose, recheck } from './core.mjs';
+import { RULES, beliefs, nextItem, diagnose, recheck, encode, decode, talkingPoint } from './core.mjs';
 
 // What each rule sounds like, where it comes from, and the pair that breaks it.
 const HELP = {
@@ -59,89 +115,177 @@ const HELP = {
 };
 const LABEL = { unclear: 'No clear rule' };
 const nameOf = r => LABEL[r] || RULES[r].name;
-const app = document.querySelector('#app');
+const RED = '#c8203a', BLUE = '#1d4ed8', INK = '#14213d';
+const app = document.querySelector('#app'), title = document.querySelector('h1');
 const h = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
-const show = (...nodes) => { app.replaceChildren(...nodes); const t = app.querySelector('h2'); if (t) { t.tabIndex = -1; t.focus(); } };
-const button = (text, onclick, className = '') => h('button', { type: 'button', textContent: text, onclick, className });
+const svg = (box, label, html, className = '') => { const n = new DOMParser().parseFromString(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box}" class="${className}" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'}>${html}</svg>`, 'image/svg+xml').documentElement; return document.importNode(n, true); };
+const show = (...nodes) => { document.body.classList.add('inner'); app.replaceChildren(...nodes); scrollTo(0, 0); const t = app.querySelector('h2'); t.tabIndex = -1; t.focus({ preventScroll: true }); };
+const button = (text, onclick, className = '') => h('button', { type: 'button', textContent: text, onclick, className: `btn ${className}` });
 const words = ([a, b], ans) => ans === '=' ? `${a} and ${b} are the same` : `${ans === '>' ? a : b} is larger than ${ans === '>' ? b : a}`;
+const ring = () => { const r = svg('0 0 200 100', '', '<path pathLength="1" d="M168 17C131 2 62 1 27 21-7 42 4 80 52 92c49 11 119 7 138-26C205 37 160 9 96 8"/>', 'ring'); r.setAttribute('preserveAspectRatio', 'none'); return r; };
+const number = (text, onclick) => h('button', { type: 'button', className: 'num', onclick }, text, ring());
 let history = [], pretend = '';
 
 function numberLine([a, b]) {
-  const ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg');
   // Close pairs get a zoomed line, so the gap can be seen.
-  const x1 = Number(a), x2 = Number(b), close = Math.abs(x1 - x2) < 0.02;
+  const x1 = Number(a), x2 = Number(b), close = Math.abs(x1 - x2) < 0.02, phone = innerWidth < 620;
   const lo = close ? Math.floor(Math.min(x1, x2) * 100) / 100 : 0, hi = close ? lo + 0.01 : 1, places = close ? 3 : 1;
-  const at = v => 30 + (v - lo) / (hi - lo) * 640;
-  svg.setAttribute('viewBox', '0 0 700 120'); svg.setAttribute('class', 'line'); svg.setAttribute('role', 'img');
-  svg.setAttribute('aria-label', `Number line from ${lo} to ${hi} showing ${a} and ${b}`);
-  const add = (t, attrs, text) => { const n = document.createElementNS(ns, t); for (const k in attrs) n.setAttribute(k, attrs[k]); if (text) n.textContent = text; svg.append(n); };
-  add('line', { x1: 30, x2: 670, y1: 70, y2: 70, stroke: '#2b2340', 'stroke-width': 3 });
-  for (let i = 0; i <= 10; i++) { const x = 30 + i * 64; add('line', { x1: x, x2: x, y1: 63, y2: 77, stroke: '#2b2340', 'stroke-width': 2 }); add('text', { x, y: 100, 'text-anchor': 'middle', 'font-size': 16, fill: '#6a6280' }, (lo + (hi - lo) * i / 10).toFixed(places)); }
-  const near = Math.abs(at(x1) - at(x2)) < 80, same = x1 === x2;
-  for (const [s, v, c, other] of [[a, x1, '#c2410c', x2], [b, x2, '#5b2a86', x1]]) {
-    if (same && s === b) continue;
-    add('circle', { cx: at(v), cy: 70, r: 10, fill: c });
-    const anchor = near && !same ? (v < other ? 'end' : 'start') : 'middle';
-    add('text', { x: at(v) + (anchor === 'end' ? 4 : anchor === 'start' ? -4 : 0), y: 42, 'text-anchor': anchor, 'font-size': 26, 'font-weight': 700, fill: c }, same ? `${a} = ${b}` : s);
+  const W = phone ? 340 : 760, pad = phone ? 20 : 34, at = v => pad + (v - lo) / (hi - lo) * (W - 2 * pad), same = x1 === x2;
+  let out = `<path d="M${pad - 8} 64H${W - pad + 8}" stroke="${INK}" stroke-width="3"/>`;
+  for (let i = 0; i <= 10; i++) {
+    const x = at(lo + (hi - lo) * i / 10);
+    out += `<path d="M${x} 55v18" stroke="${INK}" stroke-width="2"/>`;
+    if (!phone || i % 5 === 0) out += `<text x="${x}" y="96" text-anchor="middle" font-size="15" fill="#53627c">${(lo + (hi - lo) * i / 10).toFixed(places)}</text>`;
   }
-  return svg;
+  // Slide the two labels apart until they clear each other and stay inside the picture.
+  const wide = t => t.length * 16, marks = (same ? [[`${a} = ${b}`, x1, BLUE]] : [[a, x1, x1 < x2 ? RED : BLUE], [b, x2, x2 < x1 ? RED : BLUE]].sort((p, q) => p[1] - q[1])).map(([t, v, c]) => ({ t, c, x: at(v), lx: at(v), w: wide(t) }));
+  if (marks[1]) { const [l, m] = marks, over = (l.w + m.w) / 2 + 10 - (m.lx - l.lx); if (over > 0) { l.lx -= over / 2; m.lx += over / 2; } }
+  const first = marks[0], last = marks.at(-1), push = Math.max(0, first.w / 2 - first.lx) - Math.max(0, last.lx + last.w / 2 - W);
+  for (const m of marks) out += `<circle cx="${m.x}" cy="64" r="9" fill="${m.c}" stroke="#fff" stroke-width="2"/><text x="${m.lx + push}" y="38" text-anchor="middle" font-size="27" font-weight="700" fill="${m.c}">${m.t}</text>`;
+  return svg(`0 0 ${W} 104`, `Number line from ${lo} to ${hi} showing ${a} and ${b}`, out, 'nl');
+}
+// Ten columns of ten: a full column is one tenth. Thousandths do not fit, so they get only the zoomed line.
+function hundreds(pair) {
+  if (pair.some(s => s.length > 4)) return [];
+  return [h('div', { className: 'hundreds' }, ...pair.map((s, k) => {
+    const n = Math.round(Number(s) * 100), tenths = Math.floor(n / 10), rest = n % 10, c = Number(s) < Number(pair[1 - k]) ? RED : BLUE;
+    let out = `<path fill="#fff" d="M0 0h200v200H0z"/><path fill="${c}" d="M0 0h${tenths * 20}v200H0zM${tenths * 20} ${200 - rest * 20}h${rest ? 20 : 0}v${rest * 20}h-${rest ? 20 : 0}z"/>`;
+    for (let i = 0; i <= 10; i++) out += `<path d="M${i * 20} 0v200M0 ${i * 20}h200" stroke="#9fb3c8" stroke-width="1"/>`;
+    return h('figure', {}, svg('-2 -2 204 204', `Hundred square with ${n} of 100 squares shaded`, out + `<path fill="none" stroke="${INK}" stroke-width="3" d="M0 0h200v200H0z"/>`), h('figcaption', {}, h('b', { textContent: s, style: `color:${c}` }), `${n} of 100 squares`));
+  }))];
 }
 
-function home() {
-  history = []; pretend = '';
+function home(moved = true) {
+  history = []; pretend = ''; document.body.classList.remove('inner');
   const pick = h('select', { id: 'who' }, ...Object.keys(HELP).map(r => h('option', { value: r, textContent: nameOf(r) })));
-  show(h('p', { textContent: 'Which is larger, 0.4 or 0.35? A learner who picks 0.35 is usually not being careless. They are following a rule that worked for whole numbers.' }),
-    h('p', { textContent: 'This short check finds the rule, then shows where it breaks. It takes 5 to 10 questions.' }),
-    h('div', { className: 'row' }, button('Start the check', ask, 'main')),
-    h('div', { className: 'card' }, h('h3', { textContent: 'Teachers and judges: watch it work', style: 'margin-top:0' }),
-      h('p', { className: 'mute', textContent: 'Choose a rule. A pretend learner answers with it, and the check has to work out which one it was.' }),
-      h('label', { htmlFor: 'who', textContent: 'The pretend learner thinks: ' }), pick,
-      h('div', { className: 'row' }, button('Run the pretend learner', () => { pretend = pick.value; let item; while (!diagnose(history)) { item = nextItem(history); history.push([item, RULES[pretend].says(...item)]); } result(); }))));
+  const reply = h('p', { className: 'reply', textContent: 'Which is larger? Choose one.' }); reply.setAttribute('role', 'status');
+  const choose = (n, other, text) => { n.setAttribute('aria-pressed', 'true'); other.setAttribute('aria-pressed', 'false'); reply.replaceChildren(...text); };
+  const four = number('0.4', () => choose(four, long, ['Right. But many learners pick 0.35, and they have a reason.']));
+  const long = number('0.35', () => choose(long, four, [h('mark', { textContent: '35 is bigger than 4.' }), ' That rule worked for whole numbers.']));
+  long.classList.add('old'); for (const n of [four, long]) n.setAttribute('aria-pressed', 'false');
+  app.replaceChildren(h('div', { className: 'hero' }, four, h('span', { textContent: 'or' }), long), reply,
+    h('div', { className: 'home' },
+      h('div', { className: 'stack' }, h('p', { className: 'lead', textContent: 'A learner who picks 0.35 is usually not being careless. They are following a rule. This short check finds the rule, then shows where it breaks. It takes 5 to 10 questions.' }), button('Start the check', ask, 'main')),
+      h('section', { className: 'tool stack' }, h('h2', { textContent: 'Teachers and judges: watch it work' }),
+        h('p', { className: 'mute', textContent: 'Choose a rule. A pretend learner answers with it, and the check has to work out which one it was.' }),
+        h('label', { htmlFor: 'who', textContent: 'The pretend learner thinks: ', style: 'display:block' }), pick,
+        h('div', {}, button('Run the pretend learner', () => { pretend = pick.value; think(); }))),
+      h('section', { className: 'tool stack' }, h('h2', { textContent: 'Teachers: see your whole class' }),
+        h('p', { className: 'mute', textContent: 'Each learner gets a five-character code at the end. Put the codes together to group the class by the rule they are using.' }),
+        button('Open the class view', () => classView()))));
+  if (moved) { scrollTo(0, 0); title.tabIndex = -1; title.focus({ preventScroll: true }); }
 }
-function question(item, title, note, done) {
+
+const bar = (k, p) => { const i = h('i', { style: `width:${p * 100}%` }), n = h('span', { textContent: percent(p) }); return { k, i, n, row: h('div', { className: 'bar' }, h('span', {}, h('b', { textContent: nameOf(k) })), h('span', {}, i), n) }; };
+const percent = p => p > 0.995 ? '>99%' : Math.round(p * 100) + '%';
+
+// Show the check narrowing down the rules, one answer at a time.
+function think() {
+  if (diagnose(history)) return result();
+  const item = nextItem(history), ans = RULES[pretend].says(...item), before = beliefs(history);
+  history.push([item, ans]);
+  const after = beliefs(history), done = diagnose(history), names = [...Object.keys(RULES), 'unclear'], top = names.reduce((x, y) => after[y] > after[x] ? y : x);
+  const skip = () => { while (!diagnose(history)) { const i = nextItem(history); history.push([i, RULES[pretend].says(...i)]); } result(); };
+  const bars = names.map(k => bar(k, before[k]));
+  show(h('div', { className: 'split think' },
+    h('div', { className: 'stack' }, h('h2', { textContent: `Question ${history.length}: ${item[0]} or ${item[1]}?` }),
+      h('p', { className: 'rule', textContent: `The learner says ${words(item, ans)}.` }),
+      h('p', { className: 'mute', textContent: 'How likely is each rule now? The next question is the one that should tell the remaining rules apart best.' }),
+      h('div', { className: 'row' }, button(done ? 'See the result' : 'Next answer', think, 'main'), button('Skip to the result', skip))),
+    h('div', {}, ...bars.map(b => b.row))));
+  requestAnimationFrame(() => requestAnimationFrame(() => bars.forEach(({ k, i, n, row }) => {
+    i.style.width = `${after[k] * 100}%`; n.textContent = percent(after[k]);
+    row.classList.toggle('out', after[k] < 0.02); row.classList.toggle('top', k === top && after[k] > 0.5);
+  })));
+}
+
+const GROUP = { correct: ['A', '#0f7a57'], whole: ['B', '#1d4ed8'], longer: ['C', '#4d6b00'], shorter: ['D', '#8f5200'], reciprocal: ['E', '#0d6b7f'], money: ['F', '#a3246f'], zeros: ['G', '#14213d'], unclear: ['?', '#53627c'] };
+const dot = (r, tag = 'span') => { const n = h(tag, { className: 'dot', textContent: GROUP[r][0] }); n.style.setProperty('--g', GROUP[r][1]); return n; };
+// Thirty made-up learners, so the class view can be tried without a class.
+function pretendClass() {
+  let seed = 11;
+  const random = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
+  const mix = { correct: 13, whole: 6, longer: 3, shorter: 3, reciprocal: 2, money: 2, zeros: 1 };
+  return Object.entries(mix).flatMap(([r, n]) => Array.from({ length: n }, () => {
+    const past = [];
+    while (!diagnose(past)) { const item = nextItem(past); past.push([item, random() < 0.05 ? '<=>'[Math.floor(random() * 3)] : RULES[r].says(...item)]); }
+    return encode(past);
+  }));
+}
+const tally = codes => [...new Set(codes)].map(c => { const n = codes.filter(x => x === c).length; return n > 1 ? `${c} \u00d7${n}` : c; }).join(', ');
+function classView() {
+  history = []; pretend = '';
+  const box = h('textarea', { id: 'codes', spellcheck: false, autocapitalize: 'characters' }), out = h('div');
+  const group = made => {
+    const codes = box.value.split(/[^A-Za-z0-9]+/).filter(Boolean), bad = [], by = {};
+    for (const c of codes) { const past = decode(c); if (past) (by[diagnose(past).rule] ||= []).push(c.toUpperCase()); else bad.push(c); }
+    const counts = Object.fromEntries(Object.entries(by).map(([r, l]) => [r, l.length])), good = codes.length - bad.length;
+    if (!good) { out.replaceChildren(h('p', { style: 'margin-top:24px', textContent: codes.length ? 'None of those codes could be read. Check for typing mistakes.' : 'Add at least one code first.' })); return; }
+    const talk = talkingPoint(counts), rank = r => (r === 'correct' ? -1 : r === 'unclear' ? 0 : counts[r]), order = Object.keys(by).sort((x, y) => rank(y) - rank(x));
+    const share = talk && ['>', '<', '='].filter(k => talk.split[k] > 0).sort((x, y) => talk.split[y] - talk.split[x]);
+    const head = h('h2', { textContent: `${good} ${good === 1 ? 'learner' : 'learners'}, ${order.length} ${order.length === 1 ? 'group' : 'groups'}`, style: 'margin-top:44px', tabIndex: -1 });
+    const people = h('ul', { className: 'class' }, ...order.flatMap(r => by[r].map(() => dot(r, 'li')))); people.setAttribute('aria-label', 'One square for each learner, lettered by group');
+    out.replaceChildren(head, ...(made ? [h('p', { className: 'mute', textContent: 'These learners are made up, to show how the page works.' })] : []), people,
+      ...(talk ? [h('div', { className: 'talk' }, h('h3', { textContent: 'Start the lesson with this question' }), h('p', { className: 'big', textContent: `Which is larger, ${talk.item[0]} or ${talk.item[1]}?` }),
+        h('div', { className: 'vote', ariaHidden: 'true' }, ...share.map(k => h('i', { style: `width:${talk.split[k] * 100}%` }))),
+        h('p', { className: 'lead', textContent: `It should split the room. Going by their rules, about ${share.map(k => `${Math.round(talk.split[k] * 100)}% would say ${words(talk.item, k)}`).join(', ').replace(/, ([^,]*)$/, ' and $1')}. Ask them to convince each other.` }))] : [h('div', { style: 'height:40px' })]),
+      h('div', { className: 'groups' }, ...order.map(r => h('div', { className: 'group' }, dot(r), h('div', {}, h('h3', { textContent: `${counts[r]} \u00d7 ${nameOf(r)}` }),
+        h('p', { textContent: r === 'correct' ? 'Ask them to explain why it works, using a number line.' : r === 'unclear' ? 'They may be mixing ideas or guessing. Talk through one question with each of them.' : HELP[r].teach }),
+        h('p', { className: 'mute', textContent: tally(by[r]) }))))),
+      ...(bad.length ? [h('p', { style: 'margin-top:28px', textContent: `Could not read: ${bad.join(', ')}. Check for typing mistakes.` })] : []),
+      h('p', { className: 'mute', style: 'margin-top:28px', textContent: 'A result can be wrong. Use the groups to plan a conversation, not to give a grade.' }));
+    head.focus({ preventScroll: true }); head.scrollIntoView({ block: 'start' });
+  };
+  show(h('div', { className: 'stack', style: 'max-width:900px' }, h('h2', { textContent: 'Class view' }), h('p', { textContent: 'Type or paste the codes, with a space or a new line between them. Codes hold answers, not names, and nothing leaves this page.' }),
+    h('div', {}, h('label', { htmlFor: 'codes', textContent: 'Codes from your learners' }), box),
+    h('div', { className: 'row' }, button('Group the class', () => group(false), 'main'), button('Try a pretend class of 30', () => { box.value = pretendClass().join(' '); group(true); }), button('Back', () => home()))), out);
+}
+
+function question(item, title, note, done, squares) {
   const [a, b] = item;
-  show(h('div', { className: 'card' }, h('h2', { textContent: title }), h('p', { className: 'mute', textContent: note }),
-    h('div', { className: 'pair' }, button(a, () => done('>')), button(b, () => done('<'))), Object.assign(button('They are the same', () => done('=')), { className: 'same' })));
+  show(h('h2', { textContent: title }), h('p', { className: 'mute', textContent: note, style: 'margin-top:8px' }), ...squares,
+    h('div', { className: 'pair' }, number(a, () => done('>')), number(b, () => done('<'))), button('They are the same', () => done('=')));
 }
 function ask() {
   if (diagnose(history)) return result();
-  const item = nextItem(history);
-  question(item, 'Which is larger?', `Question ${history.length + 1}. There is no timer.`, ans => { history.push([item, ans]); ask(); });
+  const item = nextItem(history), row = h('div', { className: 'squares', ariaHidden: 'true' }, ...Array.from({ length: 10 }, (_, i) => h('i', { className: i < history.length ? 'on' : '' })));
+  question(item, 'Which is larger?', `Question ${history.length + 1}. There is no timer.`, ans => { history.push([item, ans]); ask(); }, [row]);
 }
 function forTeacher(r) {
   const p = Object.entries(beliefs(history)).sort((x, y) => y[1] - x[1]).slice(0, 3);
-  return h('details', { open: !!pretend }, h('summary', { textContent: 'For the teacher: how it decided' }),
+  return h('details', { open: !!pretend }, h('summary', { textContent: 'For the teacher: how it decided' }), h('div', { className: 'stack' },
     h('ol', {}, ...history.map(([i, ans]) => h('li', { textContent: `Said ${words(i, ans)}${RULES.correct.says(...i) === ans ? '' : ' (not right)'}` }))),
-    ...p.map(([k, v]) => h('div', { className: 'bar' }, h('span', { textContent: nameOf(k) }), h('span', {}, h('i', { style: `width:${v * 100}%` })), h('span', { textContent: v > 0.995 ? '>99%' : Math.round(v * 100) + '%' }))),
+    h('div', { className: 'narrow' }, ...p.map(([k, v]) => bar(k, v).row)),
     ...(HELP[r] ? [h('h3', { textContent: 'Try next' }), h('p', { textContent: HELP[r].teach })] : []),
-    h('p', { className: 'mute', textContent: 'The percentages come from a simple model that allows for a few slips. Use them as a starting point for a conversation, not a grade.' }));
+    h('p', { className: 'mute', textContent: 'The percentages come from a simple model that allows for a few slips. Use them as a starting point for a conversation, not a grade.' })));
 }
 function result() {
-  const { rule } = diagnose(history), card = h('div', { className: 'card' }), again = button('Start again', home);
-  if (pretend) card.append(h('p', { className: 'mute', textContent: `The pretend learner used: ${nameOf(pretend)}. The check found: ${nameOf(rule)}, after ${history.length} questions.` }));
-  if (rule === 'correct') card.append(h('h2', { textContent: 'You compare decimals place by place' }), h('p', { textContent: 'Your answers fit the rule that always works. Now see if you can explain why: where would each number go on a number line?' }), h('div', { className: 'row' }, again));
-  else if (rule === 'unclear') card.append(h('h2', { textContent: 'No single rule fits these answers' }), h('p', { textContent: 'That is fine. You might be using more than one idea, or guessing. Talk through one question out loud with someone.' }), h('div', { className: 'row' }, again));
+  const { rule } = diagnose(history), again = button('Start again', () => home()), left = h('div', { className: 'stack' }), right = h('div', { className: 'stack' });
+  if (pretend) left.append(h('p', { className: 'mute', textContent: `The pretend learner used: ${nameOf(pretend)}. The check found: ${nameOf(rule)}, after ${history.length} questions.` }));
+  if (rule === 'correct') left.append(h('h2', { textContent: 'You compare decimals place by place' }), h('p', { className: 'lead', textContent: 'Your answers fit the rule that always works. Now see if you can explain why: where would each number go on a number line?' }), again);
+  else if (rule === 'unclear') left.append(h('h2', { textContent: 'No single rule fits these answers' }), h('p', { className: 'lead', textContent: 'That is fine. You might be using more than one idea, or guessing. Talk through one question out loud with someone.' }), again);
   else {
     const x = HELP[rule];
-    card.append(h('h2', { textContent: 'Your answers fit a rule' }), h('div', { className: 'quote', textContent: x.think }), h('p', { textContent: x.why }),
-      h('h3', { textContent: 'Where it breaks' }), numberLine(x.pair), h('p', { textContent: x.fix }),
-      h('div', { className: 'row' }, ...(pretend ? [] : [button('Try 3 more', () => retry(rule), 'main')]), again));
+    left.append(h('h2', { textContent: 'Your answers fit a rule' }), h('p', { className: 'rule' }, h('mark', { textContent: x.think })), h('p', { className: 'lead', textContent: x.why }),
+      h('h2', { textContent: 'Where it breaks', style: 'margin-top:40px' }), ...hundreds(x.pair), numberLine(x.pair), h('p', { className: 'lead', textContent: x.fix }),
+      h('div', { className: 'row', style: 'margin-top:28px' }, ...(pretend ? [] : [button('Try 3 more', () => retry(rule), 'main')]), again));
   }
-  card.append(forTeacher(rule)); show(card);
+  if (!pretend) right.append(h('div', {}, h('h3', { textContent: 'Code for your teacher' }), h('p', { className: 'code' }, ...[...encode(history)].map(c => h('span', { textContent: c }))), h('p', { className: 'mute', textContent: 'It holds your answers, not your name.' })));
+  right.append(forTeacher(rule)); show(h('div', { className: 'split' }, left, right));
 }
 function retry(rule) {
   const items = recheck(rule, history), got = [];
   const step = () => {
-    if (got.length < items.length) return question(items[got.length], 'Which is larger now?', `${got.length + 1} of ${items.length}`, ans => { got.push(ans); step(); });
+    if (got.length < items.length) return question(items[got.length], 'Which is larger now?', `${got.length + 1} of ${items.length}`, ans => { got.push(ans); step(); }, []);
     const right = got.filter((g, i) => g === RULES.correct.says(...items[i])).length;
-    show(h('div', { className: 'card' }, h('h2', { textContent: `${right} of ${items.length} right` }),
-      h('p', { textContent: right === items.length ? 'The old rule gets all three of these wrong, so something has changed. Try again tomorrow to see if it sticks.' : 'The old rule is still pulling. That is normal. Look at these again on the number line.' }),
+    show(h('div', { className: 'stack' }, h('h2', { textContent: `${right} of ${items.length} right` }),
+      h('p', { className: 'lead', textContent: right === items.length ? 'The old rule gets all three of these wrong, so something has changed. Try again tomorrow to see if it sticks.' : 'The old rule is still pulling. That is normal. Look at these again on the number line.' }),
       ...items.flatMap((i, n) => got[n] === RULES.correct.says(...i) ? [] : [numberLine(i), h('p', { textContent: words(i, RULES.correct.says(...i)) + '.' })]),
-      h('div', { className: 'row' }, button('Start again', home))));
+      button('Start again', () => home())));
   };
   step();
 }
-home();
+home(false);
 </script>
 </body>
 </html>
