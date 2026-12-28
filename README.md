@@ -4,7 +4,7 @@
 
 A learner who says 0.35 is larger than 0.4 is usually following a rule, not being careless. "35 is bigger than 4" worked for whole numbers. Marking it wrong doesn't touch the rule.
 
-This page works out which rule fits the learner's answers, shows a pair of numbers where it breaks, and then asks three more questions that the old rule gets wrong.
+This page works out which rule fits the learner's answers, lets the learner shade a pair of numbers where it breaks, and then asks three more questions that the old rule gets wrong.
 
 Built for ConstructEd 2026.
 
@@ -49,7 +49,29 @@ The teacher pastes the codes in. The page groups the class by rule, suggests an 
 
 ## Evaluation
 
-**Simulated learners only. It has not been tested with real children.** Run it with `node tools/evaluate.mjs`. Each of the seven rules was simulated 1,000 times at each slip rate.
+**No child has used this page yet.** We tested it in two ways.
+
+### Do the rules match real students?
+
+Steinle and Stacey (2003) published how real students answered 24 decimal questions, sorted into groups by the pattern of their mistakes. We compared our rules with that table. Run it with `node tools/published.mjs`.
+
+| Their group | Tests | Our rule | Answers it predicts |
+|---|---|---|---|
+| A1 | 443 | Compares place by place | 97% |
+| A2 | 127 | Stops after two places, like money | 97% |
+| L1 | 428 | Reads the decimals as a whole number | 98% |
+| S1 | 106 | Shorter means larger | 95% |
+| S3 | 225 | Bigger digits mean a smaller number | 98% |
+
+Across these 1,329 tests, the rules predict 97% of answers. What this does not show:
+
+- The authors sorted students using these same questions, so some of the agreement is built in.
+- Three more of their groups, L2, L4 and S5 (342 tests), match none of our rules well. Our best rule predicts only 82% to 83% of their answers. Two mixed groups are also left out.
+- "Longer means larger" gives the same answers to these 24 questions as "whole number", and there is no group for "ignores zeros".
+
+### Does the check find the right rule?
+
+This part uses simulated learners only. Run it with `node tools/evaluate.mjs`. Each of the seven rules was simulated 1,000 times at each slip rate.
 
 | Slips | Method | Questions | Right rule | No clear rule | Wrong rule |
 |---|---|---|---|---|---|
@@ -81,6 +103,8 @@ Steinle and Stacey tested over 3,000 students in Grades 4 to 10 in Melbourne. In
 They also warn that right answers don't prove understanding, so the page asks learners to explain, and tells teachers to treat the result as the start of a conversation.
 
 Steinle, V., & Stacey, K. (2004). [A longitudinal study of students' understanding of decimal notation: An overview and refined results](https://merga.net.au/wp-content/uploads/DOCS/common/Uploaded%20files/Annual%20Conference%20Proceedings/2004%20Annual%20Conference%20Proceedings/RP652004%20Steinle%20Stacey.pdf). MERGA 27, pp. 541-548.
+
+Steinle, V., & Stacey, K. (2003). [Exploring the right, probing questions to uncover decimal misconceptions](https://merga.net.au/wp-content/uploads/DOCS/common/Uploaded%20files/Annual%20Conference%20Proceedings/2003%20Annual%20Conference%20Proceedings/RP_SteinleStacey2003%20.pdf). MERGA 26, pp. 634-641.
 
 ## Test
 
