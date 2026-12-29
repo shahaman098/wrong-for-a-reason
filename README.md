@@ -38,8 +38,6 @@ The page works out which rule fits the learner's answers, lets the learner shade
 | Ignores zeros right after the point | 0.05 is the same as 0.5 |
 | Compares place by place | Correct |
 
-It can also answer "no clear rule".
-
 
 It can also answer "no clear rule".
 
