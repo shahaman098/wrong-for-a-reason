@@ -23,7 +23,7 @@ Short on time?
 1. Choose a rule under **watch it work** and run the pretend learner. You see how likely each rule is after every answer.
 2. Open the **class view** and try a pretend class of 30.
 
-There is also a [two-and-a-half-minute video](https://shahaman098.github.io/wrong-for-a-reason/demo.mp4). It has a synthetic voice.
+There is also a [two-and-a-half-minute video](https://shahaman098.github.io/wrong-for-a-reason/demo.mp4).
 
 ## The rules it can tell apart
 
