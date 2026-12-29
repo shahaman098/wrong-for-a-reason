@@ -100,7 +100,7 @@ So a result can be wrong, and a learner who mixes ideas is often reported as "no
 
 Steinle and Stacey tested over 3,000 students in Grades 4 to 10 in Melbourne. In their estimates, only about 70% were expert by Grade 10. The whole-number and "0.3 is larger than 0.4" errors were the most likely to persist. Their Decimal Comparison Test finds these patterns with 30 fixed questions. We build on that idea by choosing each question from the answers so far, and by showing the learner where the rule breaks.
 
-They also warn that right answers don't prove understanding, so the page asks learners to explain, and tells teachers to treat the result as the start of a conversation.
+They also warn that right answers don't prove understanding, so the page invites learners to explain, and tells teachers to treat the result as the start of a conversation.
 
 Steinle, V., & Stacey, K. (2004). [A longitudinal study of students' understanding of decimal notation: An overview and refined results](https://merga.net.au/wp-content/uploads/DOCS/common/Uploaded%20files/Annual%20Conference%20Proceedings/2004%20Annual%20Conference%20Proceedings/RP652004%20Steinle%20Stacey.pdf). MERGA 27, pp. 541-548.
 

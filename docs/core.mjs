@@ -140,3 +140,11 @@ export function talkingPoint(counts) {
   }
   return best;
 }
+
+/** Which stretch of the number line to draw. Close pairs get a zoomed one that still holds both numbers. */
+export function lineRange(a, b) {
+  const x = Number(a), y = Number(b);
+  if (Math.abs(x - y) >= 0.02) return [0, 1];
+  const lo = Math.floor(Math.min(x, y) * 100 + 1e-6), hi = Math.ceil(Math.max(x, y) * 100 - 1e-6);
+  return [lo / 100, Math.max(hi, lo + 1) / 100];
+}

@@ -96,7 +96,7 @@ ol{padding-left:26px}li{margin:4px 0}
   <div id="app"></div>
 </main>
 <script type="module">
-import { RULES, beliefs, nextItem, diagnose, recheck, encode, decode, talkingPoint } from './core.mjs';
+import { RULES, beliefs, nextItem, diagnose, recheck, encode, decode, talkingPoint, lineRange } from './core.mjs';
 
 // What each rule sounds like, where it comes from, and the pair that breaks it.
 const HELP = {
@@ -128,8 +128,8 @@ let history = [], pretend = '', playing = false;
 
 function numberLine([a, b]) {
   // Close pairs get a zoomed line, so the gap can be seen.
-  const x1 = Number(a), x2 = Number(b), close = Math.abs(x1 - x2) < 0.02, phone = innerWidth < 620;
-  const lo = close ? Math.floor(Math.min(x1, x2) * 100) / 100 : 0, hi = close ? lo + 0.01 : 1, places = close ? 3 : 1;
+  const x1 = Number(a), x2 = Number(b), [lo, hi] = lineRange(a, b), phone = innerWidth < 620;
+  const places = hi - lo < 1 ? 3 : 1;
   const W = phone ? 340 : 760, pad = phone ? 20 : 34, at = v => pad + (v - lo) / (hi - lo) * (W - 2 * pad), same = x1 === x2;
   let out = `<path d="M${pad - 8} 64H${W - pad + 8}" stroke="${INK}" stroke-width="3"/>`;
   for (let i = 0; i <= 10; i++) {
@@ -294,7 +294,7 @@ function result() {
     h('section', { className: 'tool stack', style: 'margin-top:40px' }, h('h2', { textContent: 'Can the check catch you?' }),
       h('p', { className: 'lead', textContent: 'Go again, but answer every question as if 35 is bigger than 4. See if it works out what you are doing.' }),
       h('div', { className: 'row' }, button('Try to fool it', () => { home(); playing = true; ask(); }, 'main'), button('Open the class view', () => classView()), again)));
-  else if (rule === 'unclear') left.append(h('h2', { textContent: 'No single rule fits these answers' }), h('p', { className: 'lead', textContent: 'That is fine. You might be using more than one idea, or guessing. Talk through one question out loud with someone.' }), h('div', { className: 'row' }, again, button('Open the class view', () => classView())));
+  else if (rule === 'unclear') left.append(h('h2', { textContent: 'No single rule clearly fits these answers' }), h('p', { className: 'lead', textContent: 'That is fine. You might be using more than one idea, or guessing. Talk through one question out loud with someone.' }), h('div', { className: 'row' }, again, button('Open the class view', () => classView())));
   else {
     const x = HELP[rule];
     left.append(h('h2', { textContent: 'Your answers fit a rule' }), h('p', { className: 'rule' }, h('mark', { textContent: x.think })), h('p', { className: 'lead', textContent: x.why }),
@@ -309,7 +309,7 @@ function retry(rule) {
     if (got.length < items.length) return question(items[got.length], 'Which is larger now?', `${got.length + 1} of ${items.length}`, ans => { got.push(ans); step(); }, []);
     const right = got.filter((g, i) => g === RULES.correct.says(...items[i])).length;
     show(h('div', { className: 'stack' }, h('h2', { textContent: `${right} of ${items.length} right` }),
-      h('p', { className: 'lead', textContent: right === items.length ? 'The old rule gets all three of these wrong, so something has changed. Try again tomorrow to see if it sticks.' : 'The old rule is still pulling. That is normal. Look at these again on the number line.' }),
+      h('p', { className: 'lead', textContent: right === items.length ? 'The old rule gets all three of these wrong, so this is a good sign, not proof. Explain one of them to someone, and try again tomorrow.' : 'The old rule is still pulling. That is normal. Look at these again on the number line.' }),
       ...items.flatMap((i, n) => got[n] === RULES.correct.says(...i) ? [] : [numberLine(i), h('p', { textContent: words(i, RULES.correct.says(...i)) + '.' })]),
       button('Start again', () => home())));
   };
