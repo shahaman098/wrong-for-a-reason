@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Wrong for a Reason</title>
-<meta name="description" content="A short decimals check that finds the rule behind a learner's wrong answers.">
+<meta name="description" content="Finds the rule behind a learner's wrong answers. Decimals are the first topic.">
 <style>
 @font-face{font-family:Lexend;src:url(lexend.woff2) format("woff2");font-weight:100 900;font-display:swap}
 :root{--sq:24px;--paper:#fff;--line:#dbe7f3;--ink:#14213d;--mute:#53627c;--pen:#c8203a;--blue:#1d4ed8;--ok:#0f7a57;--mark:#ffe45c}
@@ -214,7 +214,7 @@ function home(moved = true) {
   long.classList.add('old'); for (const n of [four, long]) n.setAttribute('aria-pressed', 'false');
   app.replaceChildren(h('div', { className: 'hero' }, four, h('span', { textContent: 'or' }), long), reply,
     h('div', { className: 'home' },
-      h('div', { className: 'stack' }, h('p', { className: 'lead', textContent: 'A learner who picks 0.35 is usually not being careless. They are often following a rule. This short check looks for the rule, then shows where it breaks. It takes 5 to 10 questions.' }), button('Start the check', ask, 'main')),
+      h('div', { className: 'stack' }, h('p', { className: 'lead', textContent: 'A learner who picks 0.35 is often following a rule, not being careless. This short check looks for the rule, then shows where it breaks. It takes 5 to 10 questions.' }), button('Start the check', ask, 'main')),
       h('section', { className: 'tool stack' }, h('h2', { textContent: 'Teachers and judges: watch it work' }),
         h('p', { className: 'mute', textContent: 'Choose a rule. A pretend learner answers with it, and the check has to work out which one it was.' }),
         h('label', { htmlFor: 'who', textContent: 'The pretend learner thinks: ', style: 'display:block' }), pick,
