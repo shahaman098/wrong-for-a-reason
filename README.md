@@ -10,6 +10,8 @@ Built for ConstructEd 2026. Track: app/software development. Theme: Understand a
 
 ## The problem
 
+**A right answer can hide a wrong idea, and a wrong answer can hide a sensible one. Marks show neither.** That happens in every subject. Wrong for a Reason is a method for finding the rule behind the answers. We start with decimals because there is published student data to test it on.
+
 Which is larger, 0.4 or 0.35? A learner who picks 0.35 is often following a rule, not being careless. "35 is bigger than 4" worked for whole numbers. Marking it wrong doesn't show anyone which rule caused it, so the rule can survive.
 
 Researchers followed 3,204 students in Melbourne. They estimated that only about 70% were expert at comparing decimals by Grade 10. For the two most persistent kinds of mistake, about one in six students answered the same way more than two years later. The page numbers are in [Research and data](#research-and-data-behind-it).
@@ -75,6 +77,17 @@ Each rule is a small function in [`docs/core.mjs`](docs/core.mjs) that says how 
 | Tests and simulations | Node.js | Anyone can rerun our numbers |
 
 The questions follow from the answers, so replaying the answers rebuilds the session. A check character in the code catches any single mistyped letter.
+
+## Bigger than decimals
+The question looks easy, and anyone can guess it. That is the problem: a guess, a wrong rule and real understanding can all give the same answer. The product is not the question. It is the method that tells them apart.
+
+To use it on a new topic, someone writes the common wrong rules and a list of questions. The method for choosing questions and weighing the answers stays the same.
+
+**We tried it on fractions.** We wrote four mistaken rules, such as "a bigger bottom number means larger", plus the correct one. Two of the four get 3/4 or 2/3 right for the wrong reason. With 1 slip in 10, the method found the right rule for 95% of simulated learners in about 6 questions. Random questions found it for 60%. The [fractions trial](tools/fractions.mjs) can be rerun with `node tools/fractions.mjs`.
+
+**What this does not show:** these are simulated learners, and we have not checked our fraction rules against student data. Fractions are not on the live page yet.
+
+**Where it could go next:** negative numbers, order of operations, or forces in physics, where wrong ideas also follow patterns. Each one needs its own research and testing with learners first.
 
 ## Results and evidence
 
@@ -168,9 +181,9 @@ Steinle, V., & Stacey, K. (2004). [A longitudinal study of students' understandi
 
 - No child or teacher has used it yet, so we don't know whether it helps anyone learn.
 - Three groups of real students match none of our rules well.
-- It covers comparing decimals only.
+- The live page covers comparing decimals only. Fractions are a trial with simulated learners.
 
-Next is one class of about 30 learners, with permission and no names. [PILOT.md](PILOT.md) has the plan, the interview script, and the result that would tell us the rules are wrong. After that, we want to study the three missing groups, then fractions and negative numbers.
+Next is one class of about 30 learners, with permission and no names. [PILOT.md](PILOT.md) has the plan, the interview script, and the result that would tell us the rules are wrong. After that, we want to study the three missing groups, then check our fraction rules with real learners.
 
 ## Run it yourself
 
@@ -188,6 +201,7 @@ Open http://localhost:8794. To check the numbers:
 node --test tests/*.test.mjs
 node tools/published.mjs
 node tools/evaluate.mjs
+node tools/fractions.mjs
 ```
 
 ## Judging criteria
