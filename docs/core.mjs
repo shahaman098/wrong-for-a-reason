@@ -14,11 +14,11 @@ const whole = s => Number(digits(s));
 export const RULES = {
   correct: { name: 'Compares place by place', says: (a, b) => sign(byValue(a, b)) },
   longer: { name: 'Longer means larger', says: (a, b) => sign(length(a) - length(b) || byValue(a, b)) },
-  whole: { name: 'Reads the decimals as a whole number', says: (a, b) => sign(whole(a) - whole(b)) },
+  whole: { name: 'Reads decimals as whole numbers', says: (a, b) => sign(whole(a) - whole(b)) },
   shorter: { name: 'Shorter means larger', says: (a, b) => sign(length(b) - length(a) || byValue(a, b)) },
   reciprocal: { name: 'Bigger digits mean a smaller number', says: (a, b) => sign(whole(b) - whole(a)) },
   money: { name: 'Stops after two places, like money', says: (a, b) => sign(byValue(a.slice(0, 4), b.slice(0, 4))) },
-  zeros: { name: 'Ignores zeros after the point', says: (a, b) => sign(byValue('0.' + (digits(a).replace(/^0+/, '') || '0'), '0.' + (digits(b).replace(/^0+/, '') || '0'))) },
+  zeros: { name: 'Ignores zeros right after the point', says: (a, b) => sign(byValue('0.' + (digits(a).replace(/^0+/, '') || '0'), '0.' + (digits(b).replace(/^0+/, '') || '0'))) },
 };
 
 export const ITEMS = [
@@ -90,11 +90,33 @@ export function diagnose(history) {
   return null;
 }
 
-/** Fresh questions the learner's rule gets wrong, to see whether the idea has changed. */
+// Only for the re-check. Adding to ITEMS would change what old codes mean.
+const EXTRA = [['0.237', '0.23'], ['0.564', '0.569'], ['0.71', '0.718'], ['0.2', '0.02'], ['0.08', '0.8']];
+
+/** Fresh questions the learner's rule gets wrong, chosen so that swapping to another wrong rule rarely passes. */
 export function recheck(rule, history, count = 3) {
   const used = new Set(history.map(([item]) => item.join()));
-  const wrong = ITEMS.filter(([a, b]) => RULES[rule].says(a, b) !== RULES.correct.says(a, b));
-  return [...wrong.filter(i => !used.has(i.join())), ...wrong.filter(i => used.has(i.join()))].slice(0, count);
+  const right = (r, item) => RULES[r].says(...item) === RULES.correct.says(...item);
+  const pool = [...ITEMS, ...EXTRA].filter(i => !right(rule, i)), chosen = [];
+  let rivals = NAMES.filter(r => r !== 'correct');
+  while (chosen.length < count) {
+    const score = i => (used.has(i.join()) ? 0 : 100) + rivals.filter(r => !right(r, i)).length;
+    const best = pool.reduce((x, y) => (score(y) > score(x) ? y : x));
+    pool.splice(pool.indexOf(best), 1);
+    chosen.push(best);
+    rivals = rivals.filter(r => right(r, best));
+  }
+  return chosen;
+}
+
+/** One simulated learner. A slip swaps the answer for one of the other two. */
+export function simulate(rule, slip, random, chosen = true) {
+  const history = [], pool = [...ITEMS];
+  while (!diagnose(history)) {
+    const item = chosen ? nextItem(history) : pool.splice(Math.floor(random() * pool.length), 1)[0], ans = RULES[rule].says(...item);
+    history.push([item, random() < slip ? ['<', '=', '>'].filter(a => a !== ans)[random() < 0.5 ? 0 : 1] : ans]);
+  }
+  return { rule: diagnose(history).rule, asked: history.length };
 }
 
 // A learner's code holds their answers and nothing else. The questions follow from the answers,

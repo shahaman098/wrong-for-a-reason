@@ -24,7 +24,7 @@ button{cursor:pointer}
 .btn,select{min-height:48px;padding:9px 20px;border:2px solid var(--ink);background:#fff;font-weight:600}
 .btn:hover{background:#eaf1fb}
 .btn.main{background:var(--blue);border-color:var(--blue);color:#fff}.btn.main:hover{background:#173fb0}
-select{max-width:100%;font-weight:500}
+select{max-width:100%;font-weight:500;padding:9px 8px;text-overflow:ellipsis}
 textarea{width:100%;min-height:120px;border:2px solid var(--ink);padding:12px 14px;background:#fff;letter-spacing:.06em;display:block;margin-top:8px}
 :is(button,select,textarea,summary,input):focus-visible{outline:4px solid var(--mark);outline-offset:0;box-shadow:0 0 0 6px var(--ink)}
 .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
@@ -32,16 +32,18 @@ textarea{width:100%;min-height:120px;border:2px solid var(--ink);padding:12px 14
 /* numbers written on the page, not in boxes */
 .num{border:0;background:none;padding:.04em .1em;font-weight:750;letter-spacing:-.045em;line-height:1.1;position:relative;font-variant-numeric:tabular-nums;white-space:nowrap}
 .ring{position:absolute;inset:-4% -7%;width:114%;height:108%;overflow:visible;pointer-events:none;fill:none;stroke:var(--blue);stroke-width:3;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;opacity:0;transition:stroke-dashoffset .38s ease-out}
-.num:hover .ring,.num[aria-pressed=true] .ring{stroke-dashoffset:0;opacity:1}
+.hero .num:hover .ring,.num[aria-pressed=true] .ring{stroke-dashoffset:0;opacity:1}
 .num[aria-pressed=true].old .ring{stroke:var(--pen)}
 .hero{display:flex;align-items:baseline;gap:.16em;font-size:clamp(56px,17vw,252px);margin:36px 0 12px}
 .hero span{font-size:.2em;font-weight:500;color:var(--mute)}
 .reply{min-height:3.1em;font-size:clamp(19px,1.9vw,27px);line-height:1.5;font-weight:500;max-width:36em}
 .home{display:grid;grid-template-columns:minmax(0,1fr);gap:40px;margin-top:20px}
 .tool{border-top:2px solid var(--ink);padding-top:18px}
+.numbers{margin-top:56px}.numbers b{font-size:28px;font-weight:700;letter-spacing:-.02em}.btn:disabled{opacity:.6;cursor:default}
 .tool h2{font-size:22px;letter-spacing:-.01em}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:28px 0 32px}
 .pair .num{font-size:clamp(38px,15vw,212px);justify-self:start}
+.pair .num:hover{background:#eaf1fb}
 .squares{display:flex;gap:4px;margin:14px 0 0}
 .squares i{width:20px;height:20px;border:2px solid var(--ink);background:#fff}.squares i.on{background:var(--ink)}
 mark{background:linear-gradient(179.2deg,transparent 12%,var(--mark) 13% 88%,transparent 89%);color:inherit;padding:.02em .22em;margin-left:-.22em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
@@ -73,7 +75,7 @@ ol{padding-left:26px}li{margin:4px 0}
 .vote{display:flex;gap:2px;height:28px;max-width:900px;margin:0 0 14px}.vote i{background:var(--ink)}.vote i+i{background:var(--blue)}.vote i+i+i{background:var(--mute)}
 .groups{display:grid;gap:32px 48px}
 .group{display:grid;grid-template-columns:40px 1fr;gap:16px}
-.group p{margin-top:6px}
+.group p{margin-top:6px}.group .says{font-weight:600}
 @media(min-width:620px){.bar{--c:18px;grid-template-columns:15.5em auto 3.2em;justify-content:start}.bar>span:nth-child(2){grid-row:auto;grid-column:auto}}
 @media(min-width:1000px){
  body::before{content:"";position:absolute;top:0;bottom:0;left:96px;width:2px;background:#e58a98}
@@ -96,7 +98,7 @@ ol{padding-left:26px}li{margin:4px 0}
   <div id="app"></div>
 </main>
 <script type="module">
-import { RULES, beliefs, nextItem, diagnose, recheck, encode, decode, talkingPoint, lineRange } from './core.mjs';
+import { RULES, beliefs, nextItem, diagnose, recheck, simulate, encode, decode, talkingPoint, lineRange } from './core.mjs';
 
 // What each rule sounds like, where it comes from, and the pair that breaks it.
 const HELP = {
@@ -106,8 +108,8 @@ const HELP = {
     fix: 'The 4 means 4 tenths, the same as 40 hundredths. 0.35 is 35 hundredths.', teach: 'Cut a strip into 10 tenths, then cut each tenth into 10. Shade 0.4 and 0.35. Take care with adding a zero and comparing 40 with 35: without the picture, it can strengthen this rule.' },
   shorter: { think: 'Fewer digits means a bigger number.', why: 'Hundredths are smaller than tenths. But you can have lots of them.', pair: ['0.3', '0.45'],
     fix: '0.3 is 30 hundredths. 0.45 is 45 hundredths, so it is bigger.', teach: 'Shade 0.3 and 0.45 on hundred squares and compare how much is covered.' },
-  reciprocal: { think: '0.3 is bigger than 0.4.', why: 'With fractions, 1/3 is bigger than 1/4. Decimals do not work that way.', pair: ['0.3', '0.4'],
-    fix: '0.3 is 3 tenths and 0.4 is 4 tenths. Same size pieces, and 4 is more.', teach: 'Write 0.3 as 3/10 and 1/3 beside it, and mark both on a number line.' },
+  reciprocal: { think: '0.3 is bigger than 0.4.', why: '1/3 is bigger than 1/4. But in 0.3 and 0.4 the digits count tenths, so more is bigger.', pair: ['0.3', '0.4'],
+    fix: '0.3 is 3 tenths and 0.4 is 4 tenths. Same size pieces, and 4 is more.', teach: 'Write 0.4 as 4/10 and 1/4 beside it, and mark both on a number line.' },
   money: { think: 'Only the first two places matter.', why: 'With money, £0.45 has nothing after the pence.', pair: ['0.453', '0.45'],
     fix: '0.453 has 3 more thousandths. That is tiny, but it is still more.', teach: 'Zoom in on the number line between 0.45 and 0.46 and split it into ten parts.' },
   zeros: { think: '0.05 is the same as 0.5.', why: 'A zero at the front of a whole number changes nothing: 05 is 5.', pair: ['0.5', '0.05'],
@@ -122,6 +124,8 @@ const svg = (box, label, html, className = '') => { const n = new DOMParser().pa
 const show = (...nodes) => { document.body.classList.add('inner'); app.replaceChildren(...nodes); scrollTo(0, 0); const t = app.querySelector('h2'); t.tabIndex = -1; t.focus({ preventScroll: true }); };
 const button = (text, onclick, className = '') => h('button', { type: 'button', textContent: text, onclick, className: `btn ${className}` });
 const words = ([a, b], ans) => ans === '=' ? `${a} and ${b} are the same` : `${ans === '>' ? a : b} is larger than ${ans === '>' ? b : a}`;
+// A double click must not answer the next question too.
+const settled = act => { const drawn = performance.now(); return () => { if (performance.now() - drawn > 250) act(); }; };
 const ring = () => { const r = svg('0 0 200 100', '', '<path pathLength="1" d="M168 17C131 2 62 1 27 21-7 42 4 80 52 92c49 11 119 7 138-26C205 37 160 9 96 8"/>', 'ring'); r.setAttribute('preserveAspectRatio', 'none'); return r; };
 const number = (text, onclick) => h('button', { type: 'button', className: 'num', onclick }, text, ring());
 let history = [], pretend = '', playing = false;
@@ -177,8 +181,26 @@ function tryIt(x, after) {
     return h('figure', {}, h('label', { htmlFor: range.id, className: 'ask' }, 'Shade ', h('b', { textContent: s })), pic, range, h('figcaption', {}, count));
   });
   box.append(h('h2', { textContent: 'Test the rule' }), h('p', { className: 'lead', textContent: 'Each big square is 1 whole. Tap or slide to shade each number.' }), h('div', { className: 'hundreds' }, ...figs),
-    h('div', { className: 'row' }, button('Check my squares', () => reveal([...mine]), 'main'), button('Show me', () => reveal(null)), button('Start again', () => home())));
+    h('div', { className: 'row' }, button('Check my squares', () => reveal(mine[0] || mine[1] ? [...mine] : null), 'main'), button('Show me', () => reveal(null)), button('Start again', () => home())));
   return box;
+}
+
+// Judges can repeat our main test here. It takes a second or two.
+function numbers() {
+  const out = h('div', { className: 'stack' }), run = button('Run 700 simulated learners', async () => {
+    run.disabled = true; out.replaceChildren(h('p', { textContent: 'Running\u2026' }));
+    const all = Object.keys(RULES), sum = { chosen: [0, 0], random: [0, 0] };
+    for (const r of all) {
+      await new Promise(next => setTimeout(next));
+      for (let i = 0; i < 100; i++) for (const m in sum) { const got = simulate(r, 0.1, Math.random, m === 'chosen'); sum[m][0] += got.rule === r; sum[m][1] += got.asked; }
+    }
+    const line = (name, [right, asked]) => h('p', {}, h('b', { textContent: `${Math.round(right / 7)}% ` }), `got the right rule with ${name}, after ${(asked / 700).toFixed(1)} questions on average.`);
+    out.replaceChildren(line('questions chosen by the check', sum.chosen), line('questions picked at random', sum.random),
+      h('p', { className: 'mute', textContent: 'These learners follow one of our rules, with 1 slip in 10. Real learners will be messier, and no child has used this page yet.' }));
+    run.disabled = false;
+  });
+  out.setAttribute('role', 'status');
+  return h('section', { className: 'tool stack numbers' }, h('h2', { textContent: 'Judges: check our numbers' }), h('p', { className: 'mute', textContent: 'Repeat our test in your browser: 100 simulated learners for each of the seven rules, with new random slips every time.' }), run, out);
 }
 
 function home(moved = true) {
@@ -192,14 +214,14 @@ function home(moved = true) {
   long.classList.add('old'); for (const n of [four, long]) n.setAttribute('aria-pressed', 'false');
   app.replaceChildren(h('div', { className: 'hero' }, four, h('span', { textContent: 'or' }), long), reply,
     h('div', { className: 'home' },
-      h('div', { className: 'stack' }, h('p', { className: 'lead', textContent: 'A learner who picks 0.35 is usually not being careless. They are following a rule. This short check finds the rule, then shows where it breaks. It takes 5 to 10 questions.' }), button('Start the check', ask, 'main')),
+      h('div', { className: 'stack' }, h('p', { className: 'lead', textContent: 'A learner who picks 0.35 is usually not being careless. They are often following a rule. This short check looks for the rule, then shows where it breaks. It takes 5 to 10 questions.' }), button('Start the check', ask, 'main')),
       h('section', { className: 'tool stack' }, h('h2', { textContent: 'Teachers and judges: watch it work' }),
         h('p', { className: 'mute', textContent: 'Choose a rule. A pretend learner answers with it, and the check has to work out which one it was.' }),
         h('label', { htmlFor: 'who', textContent: 'The pretend learner thinks: ', style: 'display:block' }), pick,
         h('div', {}, button('Run the pretend learner', () => { pretend = pick.value; think(); }))),
       h('section', { className: 'tool stack' }, h('h2', { textContent: 'Teachers: see your whole class' }),
         h('p', { className: 'mute', textContent: 'Each learner gets a five-character code at the end. Put the codes together to group the class by the rule they are using.' }),
-        button('Open the class view', () => classView()))));
+        button('Open the class view', () => classView()))), numbers());
   if (moved) { scrollTo(0, 0); title.tabIndex = -1; title.focus({ preventScroll: true }); }
 }
 
@@ -217,8 +239,8 @@ function think() {
   show(h('div', { className: 'split think' },
     h('div', { className: 'stack' }, h('h2', { textContent: `Question ${history.length}: ${item[0]} or ${item[1]}?` }),
       h('p', { className: 'rule', textContent: `The learner says ${words(item, ans)}.` }),
-      h('p', { className: 'mute', textContent: 'How likely is each rule now? The next question is the one that should tell the remaining rules apart best.' }),
-      h('div', { className: 'row' }, button(done ? 'See the result' : 'Next answer', think, 'main'), button('Skip to the result', skip))),
+      h('p', { className: 'mute', textContent: 'How likely is each rule now? ' + (done ? 'One rule now clearly fits best.' : 'The next question is the one that should tell the remaining rules apart best.') }),
+      h('div', { className: 'row' }, button(done ? 'See the result' : 'Next answer', settled(think), 'main'), ...(done ? [] : [button('Skip to the result', skip)]))),
     h('div', {}, ...bars.map(b => b.row))));
   requestAnimationFrame(() => requestAnimationFrame(() => bars.forEach(({ k, i, n, row }) => {
     i.style.width = `${after[k] * 100}%`; n.textContent = percent(after[k]);
@@ -241,25 +263,30 @@ function pretendClass() {
 }
 const tally = codes => [...new Set(codes)].map(c => { const n = codes.filter(x => x === c).length; return n > 1 ? `${c} \u00d7${n}` : c; }).join(', ');
 function classView() {
+  // Bring the learner's own code along, so one click links the two halves.
+  const mine = !pretend && diagnose(history) ? encode(history) : '';
   history = []; pretend = '';
-  const box = h('textarea', { id: 'codes', spellcheck: false, autocapitalize: 'characters' }), out = h('div');
+  const box = h('textarea', { id: 'codes', value: mine, spellcheck: false, autocapitalize: 'characters' }), out = h('div');
   const group = made => {
     const codes = box.value.split(/[^A-Za-z0-9]+/).filter(Boolean), bad = [], by = {};
     for (const c of codes) { const past = decode(c); if (past) (by[diagnose(past).rule] ||= []).push(c.toUpperCase()); else bad.push(c); }
     const counts = Object.fromEntries(Object.entries(by).map(([r, l]) => [r, l.length])), good = codes.length - bad.length;
-    if (!good) { out.replaceChildren(h('p', { style: 'margin-top:24px', textContent: codes.length ? 'None of those codes could be read. Check for typing mistakes.' : 'Add at least one code first.' })); return; }
+    if (!good) { out.replaceChildren(h('p', { role: 'alert', style: 'margin-top:24px', textContent: codes.length ? 'None of those codes could be read. Check for typing mistakes.' : 'Add at least one code first.' })); return; }
     const talk = talkingPoint(counts), rank = r => (r === 'correct' ? -1 : r === 'unclear' ? 0 : counts[r]), order = Object.keys(by).sort((x, y) => rank(y) - rank(x));
     const share = talk && ['>', '<', '='].filter(k => talk.split[k] > 0).sort((x, y) => talk.split[y] - talk.split[x]);
+    // Shares are rounded so that they always add up to 100.
+    const pct = {}; if (talk) { share.slice(1).forEach(k => { pct[k] = Math.max(1, Math.round(talk.split[k] * 100)); }); pct[share[0]] = 100 - share.slice(1).reduce((sum, k) => sum + pct[k], 0); }
     const head = h('h2', { textContent: `${good} ${good === 1 ? 'learner' : 'learners'}, ${order.length} ${order.length === 1 ? 'group' : 'groups'}`, style: 'margin-top:44px', tabIndex: -1 });
     const people = h('ul', { className: 'class' }, ...order.flatMap(r => by[r].map(() => dot(r, 'li')))); people.setAttribute('aria-label', 'One square for each learner, lettered by group');
     out.replaceChildren(head, ...(made ? [h('p', { className: 'mute', textContent: 'These learners are made up, to show how the page works.' })] : []), people,
       ...(talk ? [h('div', { className: 'talk' }, h('h3', { textContent: 'Start the lesson with this question' }), h('p', { className: 'big', textContent: `Which is larger, ${talk.item[0]} or ${talk.item[1]}?` }),
         h('div', { className: 'vote', ariaHidden: 'true' }, ...share.map(k => h('i', { style: `width:${talk.split[k] * 100}%` }))),
-        h('p', { className: 'lead', textContent: `It should split the room. Going by their rules, about ${share.map(k => `${Math.round(talk.split[k] * 100)}% would say ${words(talk.item, k)}`).join(', ').replace(/, ([^,]*)$/, ' and $1')}. Ask them to convince each other.` }))] : [h('div', { style: 'height:40px' })]),
+        h('p', { className: 'lead', textContent: `Learners should disagree. Of those with a clear rule, about ${share.map(k => `${pct[k]}% would say ${words(talk.item, k)}`).join(', ').replace(/, ([^,]*)$/, ' and $1')}. Let them argue it out, then check on a number line.` }))] : [h('div', { style: 'height:40px' })]),
       h('div', { className: 'groups' }, ...order.map(r => h('div', { className: 'group' }, dot(r), h('div', {}, h('h3', { textContent: `${counts[r]} \u00d7 ${nameOf(r)}` }),
         h('p', { textContent: r === 'correct' ? 'Ask them to explain why it works, using a number line.' : r === 'unclear' ? 'They may be mixing ideas or guessing. Talk through one question with each of them.' : HELP[r].teach }),
+        ...(talk && RULES[r] ? [h('p', { className: 'says', textContent: `Would say: ${words(talk.item, RULES[r].says(...talk.item))}.` })] : []),
         h('p', { className: 'mute', textContent: tally(by[r]) }))))),
-      ...(bad.length ? [h('p', { style: 'margin-top:28px', textContent: `Could not read: ${bad.join(', ')}. Check for typing mistakes.` })] : []),
+      ...(bad.length ? [h('p', { role: 'alert', style: 'margin-top:28px;overflow-wrap:anywhere', textContent: `Could not read: ${bad.join(', ')}. Check for typing mistakes.` })] : []),
       h('p', { className: 'mute', style: 'margin-top:28px', textContent: 'A result can be wrong. Use the groups to plan a conversation, not to give a grade.' }));
     head.focus({ preventScroll: true }); head.scrollIntoView({ block: 'start' });
   };
@@ -271,7 +298,7 @@ function classView() {
 function question(item, title, note, done, squares) {
   const [a, b] = item;
   show(h('h2', { textContent: title }), h('p', { className: 'mute', textContent: note, style: 'margin-top:8px' }), ...squares,
-    h('div', { className: 'pair' }, number(a, () => done('>')), number(b, () => done('<'))), button('They are the same', () => done('=')));
+    h('div', { className: 'pair' }, number(a, settled(() => done('>'))), number(b, settled(() => done('<')))), button('They are the same', settled(() => done('='))));
 }
 function ask() {
   if (diagnose(history)) return result();
@@ -288,30 +315,30 @@ function forTeacher(r) {
 }
 function result() {
   const { rule } = diagnose(history), again = button('Start again', () => home()), left = h('div', { className: 'stack' }), right = h('div', { className: 'stack' });
-  if (pretend) left.append(h('p', { className: 'mute', textContent: `The pretend learner used: ${nameOf(pretend)}. The check found: ${nameOf(rule)}, after ${history.length} questions.` }));
+  if (pretend) left.append(h('h2', { textContent: `${rule === pretend ? 'Found it' : 'Finished'} in ${history.length} questions` }), h('p', { className: 'lead', textContent: `The pretend learner used: ${nameOf(pretend)}. The check found: ${nameOf(rule)}.` }));
   if (playing) left.append(h('p', { className: 'mute', textContent: `You answered as if 35 is bigger than 4. The check found: ${nameOf(rule)}, after ${history.length} questions.` }));
-  if (rule === 'correct') left.append(h('h2', { textContent: 'You compare decimals place by place' }), h('p', { className: 'lead', textContent: 'Your answers fit the rule that always works. Now see if you can explain why: where would each number go on a number line?' }),
+  if (rule === 'correct') left.append(h('h2', { textContent: 'Your answers fit comparing place by place' }), h('p', { className: 'lead', textContent: 'That way always works. Now see if you can explain why: where would each number go on a number line?' }),
     h('section', { className: 'tool stack', style: 'margin-top:40px' }, h('h2', { textContent: 'Can the check catch you?' }),
       h('p', { className: 'lead', textContent: 'Go again, but answer every question as if 35 is bigger than 4. See if it works out what you are doing.' }),
       h('div', { className: 'row' }, button('Try to fool it', () => { home(); playing = true; ask(); }, 'main'), button('Open the class view', () => classView()), again)));
   else if (rule === 'unclear') left.append(h('h2', { textContent: 'No single rule clearly fits these answers' }), h('p', { className: 'lead', textContent: 'That is fine. You might be using more than one idea, or guessing. Talk through one question out loud with someone.' }), h('div', { className: 'row' }, again, button('Open the class view', () => classView())));
   else {
     const x = HELP[rule];
-    left.append(h('h2', { textContent: 'Your answers fit a rule' }), h('p', { className: 'rule' }, h('mark', { textContent: x.think })), h('p', { className: 'lead', textContent: x.why }),
+    left.append(h(pretend ? 'h3' : 'h2', { textContent: pretend ? 'What this learner would see' : 'Your answers fit a rule', style: pretend ? 'margin-top:32px' : '' }), h('p', { className: 'rule' }, h('mark', { textContent: x.think })), h('p', { className: 'lead', textContent: x.why }),
       tryIt(x, h('div', { className: 'row', style: 'margin-top:28px' }, ...(pretend ? [button('Open the class view', () => classView(), 'main')] : [button('Try 3 more', () => retry(rule), 'main')]), again)));
   }
   if (!pretend) right.append(h('div', {}, h('h3', { textContent: 'Code for your teacher' }), h('p', { className: 'code' }, ...[...encode(history)].map(c => h('span', { textContent: c }))), h('p', { className: 'mute', textContent: 'It holds your answers, not your name.' })));
   right.append(forTeacher(rule)); show(h('div', { className: 'split' }, left, right));
 }
 function retry(rule) {
-  const items = recheck(rule, history), got = [];
+  const items = recheck(rule, [...history, [HELP[rule].pair]]), got = [];
   const step = () => {
     if (got.length < items.length) return question(items[got.length], 'Which is larger now?', `${got.length + 1} of ${items.length}`, ans => { got.push(ans); step(); }, []);
     const right = got.filter((g, i) => g === RULES.correct.says(...items[i])).length;
     show(h('div', { className: 'stack' }, h('h2', { textContent: `${right} of ${items.length} right` }),
-      h('p', { className: 'lead', textContent: right === items.length ? 'The old rule gets all three of these wrong, so this is a good sign, not proof. Explain one of them to someone, and try again tomorrow.' : 'The old rule is still pulling. That is normal. Look at these again on the number line.' }),
-      ...items.flatMap((i, n) => got[n] === RULES.correct.says(...i) ? [] : [numberLine(i), h('p', { textContent: words(i, RULES.correct.says(...i)) + '.' })]),
-      button('Start again', () => home())));
+      h('p', { className: 'lead', textContent: right === items.length ? 'The old rule gets all three of these wrong, so this is a good sign, not proof. Explain one of them to someone, and try again tomorrow.' : 'Some of these are still tricky. That is normal. Look at them again on the number line.' }),
+      ...items.flatMap((i, n) => right < items.length && got[n] === RULES.correct.says(...i) ? [] : [numberLine(i), h('p', { textContent: words(i, RULES.correct.says(...i)) + '.' })]),
+      h('div', { className: 'row' }, button('Start again', () => home()), button('Open the class view', () => classView()))));
   };
   step();
 }

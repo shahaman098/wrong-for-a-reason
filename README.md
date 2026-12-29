@@ -23,16 +23,18 @@ Short on time?
 1. Choose a rule under **watch it work** and run the pretend learner. You see how likely each rule is after every answer.
 2. Open the **class view** and try a pretend class of 30.
 
+There is also a [two-and-a-half-minute video](https://shahaman098.github.io/wrong-for-a-reason/demo.mp4). It has a synthetic voice.
+
 ## The rules it can tell apart
 
 | Rule | Example of an answer it gives |
 |---|---|
 | Longer means larger | 0.35 is larger than 0.4, and 0.05 is larger than 0.5 |
-| Reads the decimals as a whole number | 0.35 is larger than 0.4, but 0.05 is the same as 0.5 |
+| Reads decimals as whole numbers | 0.35 is larger than 0.4, but 0.05 is the same as 0.5 |
 | Shorter means larger | 0.3 is larger than 0.45 |
 | Bigger digits mean a smaller number | 0.3 is larger than 0.4 |
 | Stops after two places, like money | 0.453 is the same as 0.45 |
-| Ignores zeros after the point | 0.05 is the same as 0.5 |
+| Ignores zeros right after the point | 0.05 is the same as 0.5 |
 | Compares place by place | Correct |
 
 It can also answer "no clear rule".
@@ -45,7 +47,7 @@ Each rule is a small function in `docs/core.mjs` that says how a learner using i
 
 Each learner gets a five-character code at the end. It holds their answers, not their name. The questions follow from the answers, so replaying the answers rebuilds the session, and nothing needs a server. A check character catches any single mistyped letter.
 
-The teacher pastes the codes in. The page groups the class by rule, suggests an activity for each group, and picks the question most likely to split the room. The pretend class is made up, and the class view has not been tried by a teacher yet.
+The teacher pastes the codes in. The page groups the class by rule, shows how each group would answer, suggests an activity, and picks the question most likely to split the room. The pretend class is made up, and the class view has not been tried by a teacher yet.
 
 ## Evaluation
 
@@ -59,19 +61,19 @@ Steinle and Stacey (2003) published how real students answered 24 decimal questi
 |---|---|---|---|
 | A1 | 443 | Compares place by place | 97% |
 | A2 | 127 | Stops after two places, like money | 97% |
-| L1 | 428 | Reads the decimals as a whole number | 98% |
+| L1 | 428 | Reads decimals as whole numbers | 98% |
 | S1 | 106 | Shorter means larger | 95% |
 | S3 | 225 | Bigger digits mean a smaller number | 98% |
 
 Across these 1,329 tests, the rules predict 97% of answers. What this does not show:
 
 - The authors sorted students using these same questions, so some of the agreement is built in.
-- Three more of their groups, L2, L4 and S5 (342 tests), match none of our rules well. Our best rule predicts only 82% to 83% of their answers. Two mixed groups are also left out.
+- Three more of their groups, L2, L4 and S5 (342 tests), match none of our rules well. Our best rule predicts only 82% to 83% of their answers. Another 660 tests in mixed or unclassified groups are also left out.
 - "Longer means larger" gives the same answers to these 24 questions as "whole number", and there is no group for "ignores zeros".
 
 ### Does the check find the right rule?
 
-This part uses simulated learners only. Run it with `node tools/evaluate.mjs`. Each of the seven rules was simulated 1,000 times at each slip rate.
+This part uses simulated learners only. Run it with `node tools/evaluate.mjs`. Each of the seven rules was simulated 1,000 times at each slip rate. A slip swaps the answer for one of the other two. The home page has a smaller version that you can run yourself.
 
 | Slips | Method | Questions | Right rule | No clear rule | Wrong rule |
 |---|---|---|---|---|---|
@@ -95,6 +97,8 @@ Those learners follow exactly the rules the check looks for, so we also tried tw
 | Guesses every answer | n/a | 89% | 11% |
 
 So a result can be wrong, and a learner who mixes ideas is often reported as "no clear rule" or as only one of their rules. We compared stopping at 90% and 95% sure, and chose 95% because it gave fewer wrong results for about the same accuracy.
+
+The plan for a first class is in [PILOT.md](PILOT.md).
 
 ## Research behind it
 

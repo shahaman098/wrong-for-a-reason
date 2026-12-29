@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { RULES, ITEMS, beliefs, nextItem, diagnose, recheck, kind, encode, decode, talkingPoint, MAX_QUESTIONS } from '../docs/core.mjs';
+import { RULES, ITEMS, beliefs, nextItem, diagnose, recheck, kind, encode, decode, talkingPoint, MAX_QUESTIONS, simulate } from '../docs/core.mjs';
 
 const take = answerer => {
   const history = [];
@@ -68,6 +68,20 @@ test('every wrong rule has three re-check questions it fails', () => {
     assert.equal(items.length, 3, rule);
     for (const [a, b] of items) assert.notEqual(RULES[rule].says(a, b), RULES.correct.says(a, b));
   }
+});
+
+test('re-check questions are new, and swapping to the opposite rule fails them', () => {
+  const swaps = { longer: 'shorter', whole: 'shorter', shorter: 'longer', reciprocal: 'whole' };
+  for (const rule in RULES) if (rule !== 'correct') {
+    const { history } = take((item) => RULES[rule].says(...item)), items = recheck(rule, history);
+    const used = new Set(history.map(([i]) => i.join()));
+    for (const i of items) assert.ok(!used.has(i.join()), `${rule} repeats ${i}`);
+    if (swaps[rule]) assert.ok(items.some(i => RULES[swaps[rule]].says(...i) !== RULES.correct.says(...i)), rule);
+  }
+});
+
+test('the simulation on the page finds the right rule when nobody slips', () => {
+  for (const rule in RULES) assert.equal(simulate(rule, 0, Math.random).rule, rule);
 });
 
 test('one wrong character in a code is always caught', () => {
