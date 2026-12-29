@@ -63,17 +63,7 @@ It can also answer "no clear rule".
 
 ## How it works
 
-```mermaid
-flowchart LR
-  A[Learner answers] --> B[Update the chance of each rule]
-  B --> C{One rule at least 95% likely, or 10 questions?}
-  C -- No --> D[Pick the question that removes most doubt]
-  D --> A
-  C -- Yes --> E[Show the rule, or no clear rule]
-  E --> F[Shade it, then three new questions]
-  E --> G[Five-character code]
-  G --> H[Class view]
-```
+![The learner answers, the page updates the chance of each rule, and it asks another question until one rule is 95% likely or 10 questions are asked. Then it shows the rule, a shading activity and a code for the class view](images/how-it-works.svg)
 
 Each rule is a small function in [`docs/core.mjs`](docs/core.mjs) that says how a learner using it would answer. The check allows for a 10% chance of a slip, and always asks at least 5 questions.
 
